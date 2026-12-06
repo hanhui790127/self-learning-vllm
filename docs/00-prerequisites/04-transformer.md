@@ -129,11 +129,11 @@ Token ID = 15496
 
 它本身并不表达"Hello"的语义。模型会通过 Embedding 矩阵查找对应的向量。
 
-如果词表大小为 (V)，隐藏维度为 (d\_{`\text{model}`{=tex}})，Embedding
+如果词表大小为 (V)，隐藏维度为 (d_{\text{model}})，Embedding
 矩阵可表示为：
 
-\[ E `\in `{=tex}`\mathbb{R}`{=tex}\^{V
-`\times `{=tex}d\_{`\text{model}`{=tex}}} \]
+\[ E \in \mathbb{R}^{V
+\times d_{\text{model}}} \]
 
 输入 Token ID 为 (t) 时，对应的向量是：
 
@@ -141,14 +141,14 @@ Token ID = 15496
 
 多个 Token 组成序列后：
 
-\[ X `\in `{=tex}`\mathbb{R}`{=tex}\^{B `\times `{=tex}S
-`\times `{=tex}d\_{`\text{model}`{=tex}}} \]
+\[ X \in \mathbb{R}^{B \times S
+\times d_{\text{model}}} \]
 
 其中：
 
 -   (B)：Batch Size。
 -   (S)：序列长度。
--   (d\_{`\text{model}`{=tex}})：隐藏维度。
+-   (d_{\text{model}})：隐藏维度。
 
 ## 4.4 Embedding：把离散 ID 转换为向量
 
@@ -157,15 +157,15 @@ Embedding 可以理解为一个可训练的查表矩阵。
 假设：
 
 -   词表大小 (V=50000)。
--   隐藏维度 (d\_{`\text{model}`{=tex}}=4096)。
+-   隐藏维度 (d_{\text{model}}=4096)。
 
 那么 Embedding 矩阵形状是：
 
-\[ E `\in `{=tex}`\mathbb{R}`{=tex}\^{50000 `\times 4096`{=tex}} \]
+\[ E \in \mathbb{R}^{50000 \times 4096} \]
 
 如果输入序列包含 10 个 Token，查表之后得到：
 
-\[ X `\in `{=tex}`\mathbb{R}`{=tex}\^{10 `\times 4096`{=tex}} \]
+\[ X \in \mathbb{R}^{10 \times 4096} \]
 
 每个 Token 对应一个 4096 维向量。
 
@@ -205,12 +205,12 @@ Embedding: torch.Size([1, 4, 128])
 Embedding 参数数量：
 
 \[
-N\_{`\text{embedding}`{=tex}}=V`\times `{=tex}d\_{`\text{model}`{=tex}}
+N_{\text{embedding}}=V\times d_{\text{model}}
 \]
 
 例如：
 
-\[ 50000`\times4096`{=tex}=204,800,000 \]
+\[ 50000\times4096=204,800,000 \]
 
 即约 2.048 亿个参数。因此词表规模和隐藏维度都会影响 Embedding
 的参数量和显存占用。
@@ -348,11 +348,11 @@ Token 集合相同，但顺序不同，语义也不同。
 原始 Transformer 使用正弦和余弦函数构造位置编码。
 
 \[ PE(pos,2i)=
-`\sin`{=tex}`\left`{=tex}(`\frac{pos}{10000^{2i/d}}`{=tex}`\right`{=tex})
+\sin\left(\frac{pos}{10000^{2i/d}}\right)
 \]
 
 \[ PE(pos,2i+1)=
-`\cos`{=tex}`\left`{=tex}(`\frac{pos}{10000^{2i/d}}`{=tex}`\right`{=tex})
+\cos\left(\frac{pos}{10000^{2i/d}}\right)
 \]
 
 其中：
@@ -363,7 +363,7 @@ Token 集合相同，但顺序不同，语义也不同。
 
 然后将位置向量与 Token Embedding 相加：
 
-\[ X\_{`\text{input}`{=tex}}=E\_{`\text{token}`{=tex}}+PE \]
+\[ X_{\text{input}}=E_{\text{token}}+PE \]
 
 这种方式为不同位置提供不同编码。
 
@@ -377,14 +377,14 @@ RoPE 的核心思想是：对 Query 和 Key
 把一对维度看作二维向量：
 
 \[
-```{=tex}
+
 \begin{bmatrix}
 x_1'\\
 x_2'
 \end{bmatrix}
 ```
 =
-```{=tex}
+
 \begin{bmatrix}
 \cos\theta & -\sin\theta\\
 \sin\theta & \cos\theta
@@ -445,7 +445,7 @@ K ----> 按位置旋转 ----> K'
 输入隐藏状态：
 
 \[
-X`\in`{=tex}`\mathbb{R}`{=tex}\^{B`\times `{=tex}S`\times `{=tex}d\_{`\text{model}`{=tex}}}
+X\in\mathbb{R}^{B\times S\times d_{\text{model}}}
 \]
 
 通过三个可训练矩阵：
@@ -462,21 +462,21 @@ X`\in`{=tex}`\mathbb{R}`{=tex}\^{B`\times `{=tex}S`\times `{=tex}d\_{`\text{mode
 
 Query 与 Key 做点积：
 
-\[ Scores=QK\^T \]
+\[ Scores=QK^T \]
 
 点积越大，表示两个向量在当前空间中的匹配程度越高。
 
-为什么要除以 (`\sqrt{d_k}`{=tex})？
+为什么要除以 (\sqrt{d_k})？
 
 当维度较大时，点积数值可能变大，Softmax
 容易进入梯度较小的区域。因此进行缩放：
 
-\[ Scores=`\frac{QK^T}{\sqrt{d_k}}`{=tex} \]
+\[ Scores=\frac{QK^T}{\sqrt{d_k}} \]
 
 ### 4.7.4 Softmax 生成注意力权重
 
 \[ AttentionWeights=
-Softmax`\left`{=tex}(`\frac{QK^T}{\sqrt{d_k}}`{=tex}`\right`{=tex}) \]
+Softmax\left(\frac{QK^T}{\sqrt{d_k}}\right) \]
 
 Softmax 将一组分数转化为归一化权重。对某个 Query 来说，权重描述它从不同
 Key 对应位置聚合信息的比例。
@@ -484,7 +484,7 @@ Key 对应位置聚合信息的比例。
 ### 4.7.5 加权求和 Value
 
 \[ Attention(Q,K,V)=
-Softmax`\left`{=tex}(`\frac{QK^T}{\sqrt{d_k}}`{=tex}`\right`{=tex})V \]
+Softmax\left(\frac{QK^T}{\sqrt{d_k}}\right)V \]
 
 这就是 Scaled Dot-Product Attention 的核心公式。
 
@@ -551,8 +551,8 @@ Query 3       允许   允许   允许   允许
 
 数学上：
 
-\[ M\_{i,j}=
-```{=tex}
+\[ M_{i,j}=
+
 \begin{cases}
 0, & j\leq i\\
 -\infty, & j>i
@@ -562,8 +562,8 @@ Query 3       允许   允许   允许   允许
 
 加入 Mask：
 
-\[ Attention(Q,K,V)= Softmax`\left`{=tex}(
-`\frac{QK^T}{\sqrt{d_k}}`{=tex}+M `\right`{=tex})V \]
+\[ Attention(Q,K,V)= Softmax\left(
+\frac{QK^T}{\sqrt{d_k}}+M \right)V \]
 
 被禁止的位置在 Softmax 后权重为
 0（实际实现使用适当的数据类型和数值表示）。
@@ -598,7 +598,7 @@ Multi-Head Attention 将隐藏状态投影到多个 Head，让不同 Head
 
 假设隐藏维度为：
 
-\[ d\_{`\text{model}`{=tex}}=512 \]
+\[ d_{\text{model}}=512 \]
 
 Head 数量：
 
@@ -606,7 +606,7 @@ Head 数量：
 
 每个 Head 的维度：
 
-\[ d_k=`\frac{512}{8}`{=tex}=64 \]
+\[ d_k=\frac{512}{8}=64 \]
 
 每个 Head 分别计算：
 
@@ -614,17 +614,17 @@ Head 数量：
 
 然后拼接：
 
-\[ Concat(head_1,`\ldots`{=tex},head_h) \]
+\[ Concat(head_1,\ldots,head_h) \]
 
 再经过输出投影：
 
-\[ MultiHead(Q,K,V)=Concat(head_1,`\ldots`{=tex},head_h)W_O \]
+\[ MultiHead(Q,K,V)=Concat(head_1,\ldots,head_h)W_O \]
 
 ### 4.9.3 张量形状
 
 输入：
 
-\[ X:\[B,S,d\_{`\text{model}`{=tex}}\] \]
+\[ X:\[B,S,d_{\text{model}}\] \]
 
 投影后可以整理为：
 
@@ -636,11 +636,11 @@ Attention 输出：
 
 拼接 Head：
 
-\[ O\_{`\text{concat}`{=tex}}:\[B,S,h`\times `{=tex}d_k\] \]
+\[ O_{\text{concat}}:\[B,S,h\times d_k\] \]
 
 输出投影后：
 
-\[ Y:\[B,S,d\_{`\text{model}`{=tex}}\] \]
+\[ Y:\[B,S,d_{\text{model}}\] \]
 
 这部分张量形状是后续阅读 Attention Kernel 的重要基础。
 
@@ -714,7 +714,7 @@ Attention 负责在 Token 之间聚合信息；FFN 则对每个 Token
 
 经典 Transformer FFN：
 
-\[ FFN(x)=`\max`{=tex}(0,xW_1+b_1)W_2+b_2 \]
+\[ FFN(x)=\max(0,xW_1+b_1)W_2+b_2 \]
 
 第一层通常把隐藏维度扩展到更大的中间维度，经过激活函数后再投影回模型隐藏维度。
 
@@ -752,10 +752,10 @@ Activation
 
 很多现代 LLM 使用 SwiGLU 一类门控 MLP。其简化形式可以写成：
 
-\[ FFN(x)= `\left`{=tex}(SiLU(xW_1)`\odot `{=tex}xW_3`\right`{=tex})W_2
+\[ FFN(x)= \left(SiLU(xW_1)\odot xW_3\right)W_2
 \]
 
-其中 (`\odot`{=tex}) 表示逐元素乘法。
+其中 (\odot) 表示逐元素乘法。
 
 门控结构让网络可以通过一个分支调节另一个分支的信息。
 
@@ -802,28 +802,28 @@ LayerNorm 通常对一个 Token 的隐藏维度进行归一化。
 
 给定向量 (x)，计算：
 
-\[ `\mu`{=tex}=`\frac{1}{d}`{=tex}`\sum`{=tex}\_{i=1}\^{d}x_i \]
+\[ \mu=\frac{1}{d}\sum_{i=1}^{d}x_i \]
 
 \[
-`\sigma`{=tex}\^2=`\frac{1}{d}`{=tex}`\sum`{=tex}\_{i=1}^{d}(x_i-`\mu`{=tex})^2
+\sigma^2=\frac{1}{d}\sum_{i=1}^{d}(x_i-\mu)^2
 \]
 
 归一化：
 
-\[ `\hat{x}`{=tex}\_i=`\frac{x_i-\mu}{\sqrt{\sigma^2+\epsilon}}`{=tex}
+\[ \hat{x}_i=\frac{x_i-\mu}{\sqrt{\sigma^2+\epsilon}}
 \]
 
 再进行可学习的缩放和平移：
 
-\[ y_i=`\gamma`{=tex}\_i`\hat{x}`{=tex}\_i+`\beta`{=tex}\_i \]
+\[ y_i=\gamma_i\hat{x}_i+\beta_i \]
 
 ### 4.13.2 RMSNorm
 
 RMSNorm 不减去均值，而是使用均方根进行缩放：
 
-\[ RMS(x)=`\sqrt{\frac{1}{d}\sum_{i=1}^{d}x_i^2+\epsilon}`{=tex} \]
+\[ RMS(x)=\sqrt{\frac{1}{d}\sum_{i=1}^{d}x_i^2+\epsilon} \]
 
-\[ y_i=`\frac{x_i}{RMS(x)}`{=tex}`\gamma`{=tex}\_i \]
+\[ y_i=\frac{x_i}{RMS(x)}\gamma_i \]
 
 RMSNorm 结构相对简单，常见于现代 Decoder-only LLM。
 
@@ -921,7 +921,6 @@ def scaled_dot_product_attention(q, k, v, causal=False):
 
     return output, weights
 
-
 B, H, S, D = 2, 4, 8, 16
 
 q = torch.randn(B, H, S, D)
@@ -980,7 +979,6 @@ import torch.nn as nn
 import torch.nn.functional as F
 import math
 
-
 class SimpleCausalSelfAttention(nn.Module):
     def __init__(self, hidden_size, num_heads):
         super().__init__()
@@ -1026,7 +1024,6 @@ class SimpleCausalSelfAttention(nn.Module):
 
         return self.out_proj(out)
 
-
 class SimpleFFN(nn.Module):
     def __init__(self, hidden_size, intermediate_size):
         super().__init__()
@@ -1035,7 +1032,6 @@ class SimpleFFN(nn.Module):
 
     def forward(self, x):
         return self.fc2(F.gelu(self.fc1(x)))
-
 
 class TransformerBlock(nn.Module):
     def __init__(self, hidden_size, num_heads, intermediate_size):
@@ -1055,7 +1051,6 @@ class TransformerBlock(nn.Module):
         x = x + self.ffn(self.norm2(x))
 
         return x
-
 
 if __name__ == "__main__":
     batch_size = 2
@@ -1211,7 +1206,7 @@ vLLM 需要知道：
 3.  Encoder-only、Encoder-Decoder 和 Decoder-only 有什么区别？
 4.  Q、K、V 分别表示什么？
 5.  Scaled Dot-Product Attention 的完整公式是什么？
-6.  为什么需要除以 (`\sqrt{d_k}`{=tex})？
+6.  为什么需要除以 (\sqrt{d_k})？
 7.  Causal Mask 为什么要屏蔽未来位置？
 8.  Multi-Head Attention 为什么要拆分多个 Head？
 9.  FFN 与 Attention 的作用有什么不同？
@@ -1226,7 +1221,7 @@ vLLM 需要知道：
 4.  为什么没有 KV Cache 时，自回归生成会有大量重复计算？
 5.  RoPE 为什么主要作用在 Q 和 K 上？
 6.  为什么 GQA 可以减少 KV Cache 的存储和读取量？
-7.  为什么 Attention 的教学实现会显式生成一个 (S`\times `{=tex}S)
+7.  为什么 Attention 的教学实现会显式生成一个 (S\times S)
     分数矩阵？这对长上下文有什么影响？
 
 ### 动手题

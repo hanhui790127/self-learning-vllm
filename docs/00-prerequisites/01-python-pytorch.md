@@ -408,7 +408,7 @@ self.linear = nn.Linear(4, 2)
 
 线性层的数学表达式为：
 
-\[ Y = XW\^T + b \]
+\[ Y = XW^T + b \]
 
 其中：
 
@@ -631,7 +631,6 @@ PyBind11 开发。
 import torch
 import torch.nn as nn
 
-
 class SimpleModel(nn.Module):
     def __init__(self):
         super().__init__()
@@ -644,7 +643,6 @@ class SimpleModel(nn.Module):
         x = self.relu(x)
         x = self.fc2(x)
         return x
-
 
 def main():
     device = torch.device(
@@ -665,7 +663,6 @@ def main():
     print("Output shape:", output.shape)
     print("Output:")
     print(output)
-
 
 if __name__ == "__main__":
     main()

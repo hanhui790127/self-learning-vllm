@@ -89,12 +89,12 @@ GPU 更强调大规模并行吞吐量：
 矩阵乘法：
 
 \[
-C\_{M`\times `{=tex}N}=A\_{M`\times `{=tex}K}`\times `{=tex}B\_{K`\times `{=tex}N}
+C_{M\times N}=A_{M\times K}\times B_{K\times N}
 \]
 
 其中每个输出元素：
 
-\[ C\_{i,j}=`\sum`{=tex}*{k=0}\^{K-1} A*{i,k}B\_{k,j} \]
+\[ C_{i,j}=\sum*{k=0}^{K-1} A*{i,k}B_{k,j} \]
 
 多个输出元素可以并行计算，因此矩阵乘法非常适合 GPU。
 
@@ -316,7 +316,7 @@ GPU，以及系统能支持多大的并发量和上下文长度。
 假设模型有 7B 参数，每个参数按 2 Bytes 存储：
 
 \[
-7`\times10`{=tex}^9`\times2`{=tex}=14`\times10`{=tex}^9`\text{ Bytes}`{=tex}
+7\times10^9\times2=14\times10^9\text{ Bytes}
 \]
 
 约为 14 GB（十进制），约 13.0 GiB。
@@ -328,9 +328,9 @@ Context、临时工作区、分配器预留空间和碎片。因此权重大小�
 
 常见的 KV Cache 容量估算公式：
 
-\[ M\_{`\text{KV}`{=tex}} = 2 `\times `{=tex}L `\times `{=tex}B
-`\times `{=tex}S `\times `{=tex}H\_{`\text{KV}`{=tex}} `\times `{=tex}D
-`\times `{=tex}P \]
+\[ M_{\text{KV}} = 2 \times L \times B
+\times S \times H_{\text{KV}} \times D
+\times P \]
 
 其中：
 
@@ -338,14 +338,14 @@ Context、临时工作区、分配器预留空间和碎片。因此权重大小�
 -   (L)：Transformer 层数。
 -   (B)：并发序列数。
 -   (S)：每条序列缓存的 Token 数。
--   (H\_{`\text{KV}`{=tex}})：KV Heads 数量。
+-   (H_{\text{KV}})：KV Heads 数量。
 -   (D)：每个 Head 的维度。
 -   (P)：每个元素占用的字节数。
 
-例如，(L=32)、(B=8)、(S=4096)、(H\_{`\text{KV}`{=tex}}=8)、(D=128)、(P=2)：
+例如，(L=32)、(B=8)、(S=4096)、(H_{\text{KV}}=8)、(D=128)、(P=2)：
 
-\[ M\_{`\text{KV}`{=tex}} =
-2`\times32`{=tex}`\times8`{=tex}`\times4096`{=tex}`\times8`{=tex}`\times128`{=tex}`\times2`{=tex}
+\[ M_{\text{KV}} =
+2\times32\times8\times4096\times8\times128\times2
 \]
 
 约为 4 GiB。实际占用还受模型结构、缓存布局、Block
@@ -358,13 +358,13 @@ Block，以控制并发容量和内存利用率。
 
 显存带宽表示 GPU 与显存之间单位时间可传输的数据量。简化估算：
 
-\[ T\_{`\text{memory}`{=tex}}`\approx`{=tex}
-`\frac{\text{需要搬运的数据量}}{\text{有效内存带宽}}`{=tex} \]
+\[ T_{\text{memory}}\approx
+\frac{\text{需要搬运的数据量}}{\text{有效内存带宽}} \]
 
 例如读取 20 GB 数据，假设有效带宽为 1 TB/s：
 
 \[
-T`\approx`{=tex}`\frac{20\text{ GB}}{1000\text{ GB/s}}`{=tex}=0.02`\text{ s}`{=tex}
+T\approx\frac{20\text{ GB}}{1000\text{ GB/s}}=0.02\text{ s}
 \]
 
 约 20 ms。实际有效带宽受缓存、访问模式、读写比例和并发影响。
@@ -386,19 +386,19 @@ T`\approx`{=tex}`\frac{20\text{ GB}}{1000\text{ GB/s}}`{=tex}=0.02`\text{ s}`{=t
 
 ### 3.8.2 算术强度
 
-\[ AI=`\frac{\text{浮点运算次数（FLOPs）}}`{=tex}
-{`\text{内存传输字节数（Bytes）}`{=tex}} \]
+\[ AI=\frac{\text{浮点运算次数（FLOPs）}}
+{\text{内存传输字节数（Bytes）}} \]
 
 Roofline 模型给出一个简化上界：
 
-\[ `\text{可达到的性能}`{=tex}
-`\leq `{=tex}`\min`{=tex}(P\_{`\text{peak}`{=tex}}, BW`\times `{=tex}AI)
+\[ \text{可达到的性能}
+\leq \min(P_{\text{peak}}, BW\times AI)
 \]
 
-其中 (P\_{`\text{peak}`{=tex}}) 是理论峰值计算性能，(BW)
+其中 (P_{\text{peak}}) 是理论峰值计算性能，(BW)
 是内存带宽，(AI) 是算术强度。
 
-当 (BW`\times `{=tex}AI)
+当 (BW\times AI)
 较低时，任务更可能受内存带宽限制；当其超过峰值计算能力时，任务更可能受计算能力限制。
 
 ### 3.8.3 Prefill 与 Decode

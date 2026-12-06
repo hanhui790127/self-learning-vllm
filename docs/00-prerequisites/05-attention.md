@@ -24,34 +24,34 @@
 
 输入隐藏状态：
 
-\[ X`\in`{=tex}`\mathbb{R}`{=tex}\^{B`\times `{=tex}S`\times `{=tex}D}
+\[ X\in\mathbb{R}^{B\times S\times D}
 \]
 
 其中 B 是 Batch Size，S 是序列长度，D 是 Hidden Size。经过线性投影得到：
 
-\[ Q=XW_Q,`\quad `{=tex}K=XW_K,`\quad `{=tex}V=XW_V \]
+\[ Q=XW_Q,\quad K=XW_K,\quad V=XW_V \]
 
-设 Query Head 数为 (H_q)，KV Head 数为 (H\_{kv})，每个 Head 维度为
+设 Query Head 数为 (H_q)，KV Head 数为 (H_{kv})，每个 Head 维度为
 (d_h)。在 MHA 中：
 
-\[ H_q=H\_{kv},`\quad `{=tex}D=H_qd_h \]
+\[ H_q=H_{kv},\quad D=H_qd_h \]
 
 常见的 Head 布局可以表示为：
 
-\[ Q:\[B,H_q,S,d_h\] \] \[ K,V:\[B,H\_{kv},S,d_h\] \]
+\[ Q:\[B,H_q,S,d_h\] \] \[ K,V:\[B,H_{kv},S,d_h\] \]
 
 不同框架可能使用 `[B,S,H,D]` 等布局。阅读源码时必须检查 Shape、Stride
 和算子接口，不能只凭变量名判断。
 
 单个 Head 的 Scaled Dot-Product Attention：
 
-\[ A=`\frac{QK^T}{\sqrt{d_h}}`{=tex} \] \[
-P=`\operatorname{Softmax}`{=tex}(A+M) \] \[ O=PV \]
+\[ A=\frac{QK^T}{\sqrt{d_h}} \] \[
+P=\operatorname{Softmax}(A+M) \] \[ O=PV \]
 
 其中 (M) 是可选 Mask。自回归模型使用 Causal Mask 屏蔽未来位置：
 
-\[ M\_{ij}=
-```{=tex}
+\[ M_{ij}=
+
 \begin{cases}0,&j\le i\\-\infty,&j>i\end{cases}
 ```
 \]
@@ -62,21 +62,21 @@ Softmax 后被屏蔽位置的概率为 0。
 
 对于单个 Head，QKᵀ 的矩阵形状为：
 
-\[ \[S,d_h\]`\times[d_h,S]`{=tex}=\[S,S\] \]
+\[ \[S,d_h\]\times[d_h,S]=\[S,S\] \]
 
 按一次乘法和一次加法计作 2 FLOPs，计算量约为：
 
-\[ 2S\^2d_h \]
+\[ 2S^2d_h \]
 
-PV 的计算量也约为 (2S\^2d_h)。所有 Head 合计，若
+PV 的计算量也约为 (2S^2d_h)。所有 Head 合计，若
 (D=Hd_h)，两次矩阵乘法总量约为：
 
-\[ F\_{`\text{attention}`{=tex}}`\approx`{=tex}4S\^2D \]
+\[ F_{\text{attention}}\approx4S^2D \]
 
 这里忽略 Softmax、Mask、缩放和 Q/K/V 投影。因此标准全序列 Attention
 的主要计算复杂度为：
 
-\[ O(S\^2D) \]
+\[ O(S^2D) \]
 
 序列长度从 4K 增长到 8K，主要矩阵乘法计算量约增长到 4 倍。
 
@@ -85,18 +85,18 @@ PV 的计算量也约为 (2S\^2d_h)。所有 Head 合计，若
 传统实现可能显式产生 `[B,H,S,S]` 的 Score 或概率矩阵。若使用 FP16：
 
 \[
-M=B`\times `{=tex}H`\times `{=tex}S\^2`\times2`{=tex}`\text{ Bytes}`{=tex}
+M=B\times H\times S^2\times2\text{ Bytes}
 \]
 
 例如 B=1、H=32、S=8192：
 
 \[
-1`\times32`{=tex}`\times8192`{=tex}\^2`\times2`{=tex}=4`\text{ GiB}`{=tex}
+1\times32\times8192^2\times2=4\text{ GiB}
 \]
 
 这是单个完整矩阵的理论大小，不代表所有现代 Kernel
 都会分配这样的显存。FlashAttention 的关键优化之一就是避免把完整的
-(S`\times `{=tex}S) 矩阵物化到 HBM。
+(S\times S) 矩阵物化到 HBM。
 
 ------------------------------------------------------------------------
 
@@ -108,7 +108,7 @@ Prefill 一次处理 Prompt 中的多个 Token。Q/K/V 的序列维度通常为 
 
 \[ Q,K,V:\[B,H,S,d_h\] \]
 
-每个 Query 位置需要关注满足因果约束的历史位置。主要矩阵计算与 (S\^2)
+每个 Query 位置需要关注满足因果约束的历史位置。主要矩阵计算与 (S^2)
 相关。Prefill 通常具有较大的矩阵运算，较容易利用 GPU
 并行计算能力，但长序列也会带来较高的计算和临时数据开销。
 
@@ -120,18 +120,18 @@ Decode 每次通常为每个请求生成一个新 Token：
 
 历史 KV Cache 的逻辑形状近似为：
 
-\[ K,V:\[B,H,S\_{`\text{total}`{=tex}},d_h\] \]
+\[ K,V:\[B,H,S_{\text{total}},d_h\] \]
 
 单个 Query 与历史 Key 的计算形状为：
 
 \[
-\[1,d_h\]`\times[d_h,S_{\text{total}}]`{=tex}=\[1,S\_{`\text{total}`{=tex}}\]
+\[1,d_h\]\times[d_h,S_{\text{total}}]=\[1,S_{\text{total}}\]
 \]
 
 再与 V 相乘得到 `[1,d_h]`。单步 Attention
 计算量随上下文长度近似线性增长：
 
-\[ O(S\_{`\text{total}`{=tex}}d_h) \]
+\[ O(S_{\text{total}}d_h) \]
 
 Decode 的 Query 很短，矩阵规模较小，读取历史 KV 的带宽、Kernel Launch
 开销和 Batch 组织可能成为重要瓶颈。
@@ -173,15 +173,15 @@ GPU 计算单元需要从存储层次获取数据。简化来看，GPU 存储层
 
 算术强度：
 
-\[ AI=`\frac{\text{FLOPs}}{\text{Bytes transferred}}`{=tex} \]
+\[ AI=\frac{\text{FLOPs}}{\text{Bytes transferred}} \]
 
 Roofline 模型给出的性能上界可简化为：
 
 \[
-P`\le`{=tex}`\min`{=tex}(P\_{`\text{peak}`{=tex}},BW`\times `{=tex}AI)
+P\le\min(P_{\text{peak}},BW\times AI)
 \]
 
-其中 (P\_{`\text{peak}`{=tex}}) 是峰值计算能力，BW
+其中 (P_{\text{peak}}) 是峰值计算能力，BW
 是内存带宽。算术强度较低时，Kernel 可能偏
 Memory-bound；算术强度较高时，可能偏
 Compute-bound。该模型用于判断优化方向，并非精确延迟预测器。
@@ -199,7 +199,7 @@ FlashAttention 是 IO-aware 的精确 Attention
 -   将 Q、K、V 划分为多个 Tile。
 -   在片上存储中执行局部矩阵计算。
 -   使用在线 Softmax 逐块维护归一化统计量。
--   不将完整的 (S`\times `{=tex}S) Score 矩阵写回 HBM。
+-   不将完整的 (S\times S) Score 矩阵写回 HBM。
 
 ### 5.6.1 Tiling 分块
 
@@ -223,35 +223,35 @@ GPU 架构选择。Tile 越大不一定越好，过大的块可能造成片上�
 
 普通 Softmax：
 
-\[ p_i=`\frac{e^{x_i}}{\sum_j e^{x_j}}`{=tex} \]
+\[ p_i=\frac{e^{x_i}}{\sum_j e^{x_j}} \]
 
 为保证数值稳定，通常减去最大值 m：
 
 \[
-p_i=`\frac{e^{x_i-m}}{\sum_j e^{x_j-m}}`{=tex},`\quad `{=tex}m=`\max`{=tex}\_jx_j
+p_i=\frac{e^{x_i-m}}{\sum_j e^{x_j-m}},\quad m=\max_jx_j
 \]
 
 分块计算时，全局最大值和总和事先未知。Online Softmax 通过递推维护：
 
 -   (m)：已处理 Score 的最大值。
--   (`\ell`{=tex})：以 m 为基准的指数和。
+-   (\ell)：以 m 为基准的指数和。
 -   (a)：同一归一化尺度下的加权 Value 累积量。
 
 新块 Score 为 (S_b)，Value 为 (V_b)：
 
-\[ m_b=`\max`{=tex}\_j(S_b)\_j,`\quad `{=tex}m'=`\max`{=tex}(m,m_b) \]
+\[ m_b=\max_j(S_b)_j,\quad m'=\max(m,m_b) \]
 
-\[ `\alpha`{=tex}=e^{m-m'},`\quad`{=tex}`\beta`{=tex}=e^{m_b-m'} \]
+\[ \alpha=e^{m-m'},\quad\beta=e^{m_b-m'} \]
 
-\[ `\ell`{=tex}'=`\alpha`{=tex}`\ell`{=tex}+`\beta`{=tex}`\sum`{=tex}\_j
-e\^{(S_b)\_j-m_b} \]
+\[ \ell'=\alpha\ell+\beta\sum_j
+e^{(S_b)_j-m_b} \]
 
-\[ a'=`\alpha `{=tex}a+`\beta`{=tex}`\sum`{=tex}\_j e\^{(S_b)\_j-m_b}V_j
+\[ a'=\alpha a+\beta\sum_j e^{(S_b)_j-m_b}V_j
 \]
 
 全部数据块处理完后：
 
-\[ O=`\frac{a}{\ell}`{=tex} \]
+\[ O=\frac{a}{\ell} \]
 
 这里是简化的向量记法，实际 Kernel 还要处理矩阵块、行维度、Causal Mask
 和硬件指令。核心在于：不必先把所有 Score
@@ -278,15 +278,15 @@ Attention 矩阵，从而减少大型中间数据的 HBM 读写。
 
 MHA 中：
 
-\[ H_q=H\_{kv} \]
+\[ H_q=H_{kv} \]
 
 MQA 中：
 
-\[ H\_{kv}=1 \]
+\[ H_{kv}=1 \]
 
 GQA 中：
 
-\[ 1\<H\_{kv}\<H_q \]
+\[ 1\<H_{kv}\<H_q \]
 
 例如 Query Heads=32、KV Heads=8 时，平均每 4 个 Query Head 共享一组 KV
 Head。减少 KV Head 数量可以降低 KV Cache 容量，也可能减少 Decode 时的 KV
@@ -298,7 +298,7 @@ Head。减少 KV Head 数量可以降低 KV Cache 容量，也可能减少 Decod
 忽略对齐、元数据和分页开销，单 Token 的 KV Cache 大小约为：
 
 \[
-M\_{`\text{token}`{=tex}}=2`\times `{=tex}L`\times `{=tex}H\_{kv}`\times `{=tex}d_h`\times `{=tex}B_e
+M_{\text{token}}=2\times L\times H_{kv}\times d_h\times B_e
 \]
 
 其中 2 表示 K 和 V，L 是层数，(B_e) 是每元素字节数。
@@ -306,12 +306,12 @@ M\_{`\text{token}`{=tex}}=2`\times `{=tex}L`\times `{=tex}H\_{kv}`\times `{=tex}
 例：L=32、KV Heads=8、Head Dimension=128、FP16：
 
 \[
-2`\times32`{=tex}`\times8`{=tex}`\times128`{=tex}`\times2`{=tex}=131072`\text{ Bytes}`{=tex}=128`\text{ KiB}`{=tex}
+2\times32\times8\times128\times2=131072\text{ Bytes}=128\text{ KiB}
 \]
 
 上下文 8192 Token 时：
 
-\[ 128`\text{ KiB}`{=tex}`\times8192`{=tex}=1`\text{ GiB}`{=tex} \]
+\[ 128\text{ KiB}\times8192=1\text{ GiB} \]
 
 这是单请求理论数据量，不含 Block
 分配粒度、元数据、碎片和共享前缀等因素。KV Heads 从 8 降到 4，理论 KV
@@ -646,7 +646,7 @@ Size=1、2、4；在可用设备上比较 CPU/GPU、手写 Attention/SDPA
 ## 5.15 本章验收标准
 
 -   [ ] 能推导 Q/K/V 和 Score 的 Shape。
--   [ ] 能推导主要计算量 (O(S\^2D))。
+-   [ ] 能推导主要计算量 (O(S^2D))。
 -   [ ] 能估算 Attention 矩阵显存。
 -   [ ] 能说明 Prefill 与 Decode 的负载差异。
 -   [ ] 能解释 Memory-bound 和 Compute-bound。

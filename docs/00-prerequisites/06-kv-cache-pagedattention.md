@@ -77,9 +77,9 @@ Token 的 K/V。
 
 在 Prefill 阶段，模型处理整个 Prompt，并为每层计算 K、V：
 
-\[ K^{(l)}=X^{(l)}W_K\^{(l)} \]
+\[ K^{(l)}=X^{(l)}W_K^{(l)} \]
 
-\[ V^{(l)}=X^{(l)}W_V\^{(l)} \]
+\[ V^{(l)}=X^{(l)}W_V^{(l)} \]
 
 其中 (l) 表示 Transformer Layer。
 
@@ -87,12 +87,12 @@ Token 的 K/V。
 
 在后续 Decode 阶段，只需要计算新 Token 对应的 Query、Key 和 Value：
 
-\[ q\_{new},k\_{new},v\_{new} \]
+\[ q_{new},k_{new},v_{new} \]
 
 将新的 K/V 追加到 Cache，再使用新 Query 查询历史 K/V：
 
 \[
-o\_{new}=`\operatorname{Attention}`{=tex}(q\_{new},K\_{`\text{cache}`{=tex}},V\_{`\text{cache}`{=tex}})
+o_{new}=\operatorname{Attention}(q_{new},K_{\text{cache}},V_{\text{cache}})
 \]
 
 因此，历史 Token 的 K/V 不必每一步都重新计算。
@@ -109,14 +109,14 @@ Value，不是模型最终输出，也不是整个 Transformer 中间状态的�
 -   (L)：Transformer Layer 数。
 -   (B)：请求 Batch Size。
 -   (S)：上下文长度。
--   (H\_{kv})：KV Head 数量。
+-   (H_{kv})：KV Head 数量。
 -   (d_h)：每个 Head 的维度。
 -   (b)：每个 KV 元素占用的字节数。
 
 逻辑上，每层 K/V 可以表示为：
 
 \[
-K,V`\in`{=tex}`\mathbb{R}`{=tex}\^{B`\times `{=tex}H\_{kv}`\times `{=tex}S`\times `{=tex}d_h}
+K,V\in\mathbb{R}^{B\times H_{kv}\times S\times d_h}
 \]
 
 实际框架可能采用不同布局，例如：
@@ -138,7 +138,7 @@ Transformer 是多层结构。每层的隐藏状态不同，因此每层计算�
 对于一个请求，Cache 总体容量约为：
 
 \[
-M=2`\times `{=tex}L`\times `{=tex}H\_{kv}`\times `{=tex}S`\times `{=tex}d_h`\times `{=tex}b
+M=2\times L\times H_{kv}\times S\times d_h\times b
 \]
 
 其中 2 表示 Key 和 Value。
@@ -148,7 +148,7 @@ M=2`\times `{=tex}L`\times `{=tex}H\_{kv}`\times `{=tex}S`\times `{=tex}d_h`\tim
 每增加一个 Token，所有 Layer 都要增加对应的 K/V：
 
 \[
-M\_{`\text{token}`{=tex}}=2`\times `{=tex}L`\times `{=tex}H\_{kv}`\times `{=tex}d_h`\times `{=tex}b
+M_{\text{token}}=2\times L\times H_{kv}\times d_h\times b
 \]
 
 例如：
@@ -160,17 +160,17 @@ M\_{`\text{token}`{=tex}}=2`\times `{=tex}L`\times `{=tex}H\_{kv}`\times `{=tex}
 
 则：
 
-\[ M\_{`\text{token}`{=tex}}
-=2`\times32`{=tex}`\times8`{=tex}`\times128`{=tex}`\times2`{=tex}
-=131072`\text{ Bytes}`{=tex} \]
+\[ M_{\text{token}}
+=2\times32\times8\times128\times2
+=131072\text{ Bytes} \]
 
 也就是：
 
-\[ 128`\text{ KiB/Token}`{=tex} \]
+\[ 128\text{ KiB/Token} \]
 
 若上下文长度为 8192：
 
-\[ 128`\text{ KiB}`{=tex}`\times8192`{=tex}=1`\text{ GiB}`{=tex} \]
+\[ 128\text{ KiB}\times8192=1\text{ GiB} \]
 
 这只是一个请求的理论 KV 数据量，不包含 Block
 元数据、对齐、临时空间、模型权重、激活和 CUDA 工作区等显存开销。
@@ -321,19 +321,19 @@ Block Table 是逻辑连续与物理分散之间的关键。
 则：
 
 \[
-`\text{logical block index}`{=tex}=`\left`{=tex}`\lfloor`{=tex}`\frac{t}{K}`{=tex}`\right`{=tex}`\rfloor`{=tex}
+\text{logical block index}=\left\lfloor\frac{t}{K}\right\rfloor
 \]
 
-\[ `\text{offset within block}`{=tex}=t`\bmod `{=tex}K \]
+\[ \text{offset within block}=t\bmod K \]
 
 通过请求的 Block Table 查到物理 Block：
 
-\[ p=`\text{BlockTable}`{=tex}\[ `\lfloor `{=tex}t/K`\rfloor`{=tex}\] \]
+\[ p=\text{BlockTable}\[ \lfloor t/K\rfloor\] \]
 
 于是逻辑 Token 位置 t 对应：
 
 \[
-(`\text{physical block}`{=tex}=p, `\text{offset}`{=tex}=t`\bmod `{=tex}K)
+(\text{physical block}=p, \text{offset}=t\bmod K)
 \]
 
 例如 Block Size=4：
@@ -378,20 +378,20 @@ PagedAttention 并不意味着完全没有浪费。最后一个 Block
 假设 Block Size=16 Token，一个请求最终长度为 35 Token：
 
 \[
-N\_{`\text{blocks}`{=tex}}=`\left`{=tex}`\lceil`{=tex}`\frac{35}{16}`{=tex}`\right`{=tex}`\rceil=3`{=tex}
+N_{\text{blocks}}=\left\lceil\frac{35}{16}\right\rceil=3
 \]
 
 分配容量为：
 
-\[ 3`\times16`{=tex}=48`\text{ Token}`{=tex} \]
+\[ 3\times16=48\text{ Token} \]
 
 未使用位置：
 
-\[ 48-35=13`\text{ Token}`{=tex} \]
+\[ 48-35=13\text{ Token} \]
 
 如果 Block Size=4：
 
-\[ N\_{`\text{blocks}`{=tex}}=`\lceil35`{=tex}/4`\rceil=9`{=tex} \]
+\[ N_{\text{blocks}}=\lceil35/4\rceil=9 \]
 
 分配容量为 36 Token，只浪费 1 个 Token 的位置。
 
@@ -776,9 +776,9 @@ print("After releasing B:", pool.status())
 
 计算内部浪费比例：
 
-\[ R\_{`\text{waste}`{=tex}}=
-`\frac{\text{allocated slots}-\text{used slots}}`{=tex}
-{`\text{allocated slots}`{=tex}} \]
+\[ R_{\text{waste}}=
+\frac{\text{allocated slots}-\text{used slots}}
+{\text{allocated slots}} \]
 
 思考：Block Size
 变小时，内部浪费通常如何变化？管理元数据和映射工作又会如何变化？

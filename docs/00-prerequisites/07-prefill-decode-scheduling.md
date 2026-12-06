@@ -131,7 +131,7 @@ K/V，并继续下一轮计算。
 请求总延迟：
 
 \[
-T\_{`\text{request}`{=tex}}=t\_{`\text{finish}`{=tex}}-t\_{`\text{arrival}`{=tex}}
+T_{\text{request}}=t_{\text{finish}}-t_{\text{arrival}}
 \]
 
 它包含排队、输入处理、Prefill、Decode 和输出传输等时间。
@@ -140,7 +140,7 @@ T\_{`\text{request}`{=tex}}=t\_{`\text{finish}`{=tex}}-t\_{`\text{arrival}`{=tex
 
 从请求到达到服务端返回第一个输出 Token 的时间：
 
-\[ TTFT=t\_{`\text{first token}`{=tex}}-t\_{`\text{arrival}`{=tex}} \]
+\[ TTFT=t_{\text{first token}}-t_{\text{arrival}} \]
 
 TTFT 通常受到排队、Prompt 长度、Prefill 执行和首 Token 采样等因素影响。
 
@@ -151,8 +151,8 @@ TPOT 常用于衡量生成阶段每个输出 Token
 
 一个常见近似定义：
 
-\[ TPOT=`\frac{t_{\text{finish}}-t_{\text{first token}}}`{=tex}
-{N\_{`\text{output}`{=tex}}-1} \]
+\[ TPOT=\frac{t_{\text{finish}}-t_{\text{first token}}}
+{N_{\text{output}}-1} \]
 
 当输出 Token 数小于等于 1 时，这个公式不适用，需要在指标实现中单独处理。
 
@@ -475,9 +475,9 @@ Cache、激活、临时张量和运行时工作区。
 
 一个粗略的显存预算：
 
-\[ M\_{`\text{GPU}`{=tex}}= M\_{`\text{weights}`{=tex}}+
-M\_{`\text{KV}`{=tex}}+ M\_{`\text{activations}`{=tex}}+
-M\_{`\text{workspace}`{=tex}}+ M\_{`\text{runtime}`{=tex}} \]
+\[ M_{\text{GPU}}= M_{\text{weights}}+
+M_{\text{KV}}+ M_{\text{activations}}+
+M_{\text{workspace}}+ M_{\text{runtime}} \]
 
 具体项目之间可能有复用或生命周期重叠，不能把这个公式当作精确分配账本。
 
@@ -640,15 +640,15 @@ while sim.has_work():
 
 则：
 
-\[ TTFT=850-0=850`\text{ ms}`{=tex} \]
+\[ TTFT=850-0=850\text{ ms} \]
 
 若采用前述 TPOT 近似定义：
 
-\[ TPOT=`\frac{2050-850}{25-1}`{=tex}=50`\text{ ms}`{=tex} \]
+\[ TPOT=\frac{2050-850}{25-1}=50\text{ ms} \]
 
 平均输出 Token 速率近似为：
 
-\[ R=`\frac{1000}{50}`{=tex}=20`\text{ Tokens/s}`{=tex} \]
+\[ R=\frac{1000}{50}=20\text{ Tokens/s} \]
 
 注意，这只是一个请求的近似计算。真实基准需要明确是否把首 Token、最后
 Token、网络传输和排队时间纳入统计。
