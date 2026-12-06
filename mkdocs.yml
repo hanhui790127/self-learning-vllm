@@ -1,0 +1,71 @@
+site_name: Self Learning vLLM
+site_description: 从 AI 基础到 vLLM 推理引擎源码的系统学习手册
+site_url: https://hanhui790127.github.io/self-learning-vllm/
+repo_url: https://github.com/hanhui790127/self-learning-vllm
+repo_name: hanhui790127/self-learning-vllm
+
+theme:
+  name: material
+  language: zh
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - content.code.copy
+    - content.action.edit
+    - search.highlight
+    - search.share
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: 切换深色模式
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: 切换浅色模式
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.details
+
+plugins:
+  - search:
+      lang:
+        - zh
+        - en
+
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - 首页: index.md
+  - AI 推理前置知识:
+      - 学习路线: 00-prerequisites/index.md
+      - 第 1 章 Python 与 PyTorch: 00-prerequisites/01-python-pytorch.md
+      - 第 2 章 Tensor 张量计算: 00-prerequisites/02-tensor-computing.md
+      - 第 3 章 GPU 基础架构: 00-prerequisites/03-gpu-architecture.md
+      - 第 4 章 Transformer 原理: 00-prerequisites/04-transformer.md
+      - 第 5 章 Attention 深入分析: 00-prerequisites/05-attention.md
+      - 第 6 章 KV Cache 与 PagedAttention: 00-prerequisites/06-kv-cache-pagedattention.md
+      - 第 7 章 Prefill、Decode 与推理调度: 00-prerequisites/07-prefill-decode-scheduling.md
