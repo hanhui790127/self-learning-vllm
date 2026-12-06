@@ -69,3 +69,12 @@ nav:
       - 第 5 章 Attention 深入分析: 00-prerequisites/05-attention.md
       - 第 6 章 KV Cache 与 PagedAttention: 00-prerequisites/06-kv-cache-pagedattention.md
       - 第 7 章 Prefill、Decode 与推理调度: 00-prerequisites/07-prefill-decode-scheduling.md
+  - vLLM 核心架构与源码分析:
+      - 1. vLLM 整体架构: 01-vllm-core/01-architecture.md
+      - 2. PagedAttention: 01-vllm-core/02-pagedattention.md
+      - 3. KV Cache Manager: 01-vllm-core/03-kv-cache-manager.md
+      - 4. Scheduler: 01-vllm-core/04-scheduler.md
+      - 5. Continuous Batching: 01-vllm-core/05-continuous-batching.md
+      - 6. Model Runner: 01-vllm-core/06-model-runner.md
+      - 7. CUDA Graph: 01-vllm-core/07-cuda-graph.md
+      - 8. 多 GPU 推理: 01-vllm-core/08-multi-gpu-inference.md
