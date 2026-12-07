@@ -78,4 +78,4 @@ nav:
       - 6. Model Runner: 01-vllm-core/06-model-runner.md
       - 7. CUDA Graph: 01-vllm-core/07-cuda-graph.md
       - 8. 多 GPU 推理: 01-vllm-core/08-multi-gpu-inference.md
-      - 9. 绘制vLLM架构图md
+      - 9. 绘制vLLM架构图
