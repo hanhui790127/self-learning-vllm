@@ -49,7 +49,18 @@ Engine Core 的模型执行循环与 AsyncLLM 的输出处理任务存在并发�
 
 > 流程图采用独立 SVG 文件，部署时请将本 Markdown 文件与 SVG 文件放在同一目录。
 
-### 2.1 如何正确理解这张图
+### 2.1 详细双列执行流程图
+
+下图在端到端主流程基础上，进一步展开 HTTP 请求提交、Engine Core 调度、
+GPU 模型执行、Token 采样和异步输出处理。图中保留关键函数、功能节点及源码行号。
+Engine Core 执行与 AsyncLLM 后台输出处理是并发协作关系，不应理解为单线程严格串行调用。
+
+![vLLM V1 详细双列端到端执行流程图](./vllm-v1-detailed-end-to-end-execution.svg)
+
+> 此图为主流程图的详细展开，不替代后续章节的函数逐项说明和完整函数入口索引表。
+
+
+### 2.2 如何正确理解这张图
 
 这张图需要结合三个事实阅读：
 
@@ -1023,6 +1034,11 @@ Token，并维护请求执行进度。
 
 ### 15.1 Engine Core 调度执行循环
 
+![vLLM V1 三个相互协作的执行循环](./vllm-v1-three-cooperating-loops.svg)
+
+> 图中区分 Engine Core 执行循环、模型推理循环和异步输出循环。它们相互协作，但不是一个严格串行的单线程调用链。
+
+
 核心关注：
 
 -   `run_busy_loop()`
@@ -1087,33 +1103,9 @@ Token，并维护请求执行进度。
 
 从一次用户 Prompt 的完整执行过程来看，vLLM V1 可以抽象为以下几层：
 
-``` text
-HTTP API
-  ↓
-OpenAI Serving / Renderer
-  ↓
-AsyncLLM / InputProcessor
-  ↓
-Engine Core
-  ↓
-Scheduler  ↔  KVCacheManager
-  ↓
-GPU Model Runner
-  ↓
-Transformer Forward
-  ↓
-Sampler
-  ↓
-Scheduler 状态更新
-  ↓
-OutputProcessor / Detokenizer
-  ↓
-RequestOutputCollector
-  ↓
-Chat Serving
-  ↓
-HTTP Response
-```
+![vLLM V1 核心系统分层架构图](./vllm-v1-core-architecture-overview.svg)
+
+> 图中展示从 HTTP 接入、请求处理、Engine 调度、GPU 推理到输出交付的主要模块层次。
 
 其中最重要的职责边界是：
 
