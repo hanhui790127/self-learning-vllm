@@ -60,7 +60,147 @@ Engine Core 执行与 AsyncLLM 后台输出处理是并发协作关系，不应�
 > 此图为主流程图的详细展开，不替代后续章节的函数逐项说明和完整函数入口索引表。
 
 
-### 2.2 如何正确理解这张图
+### 2.2 按 21 个步骤展开的端到端执行过程
+
+下面按一次典型 OpenAI Chat Completions 请求的时间顺序展开。每一步同时标明职责、入口函数和固定版本源码位置。这里的“步骤顺序”表示逻辑数据流；Engine Core 执行循环与 AsyncLLM 输出后台任务并发运行，因此第 20 步可能与第 14–19 步的后续轮次重叠。
+
+![vLLM V1 21 步端到端执行流程图](./vllm-v1-21-step-execution-flow.svg)
+
+#### 步骤 01：HTTP 路由接收请求
+
+**核心入口**：`create_chat_completion()`  
+**执行功能**：接收 `/v1/chat/completions` POST 请求，将请求转交 Chat Serving；根据返回类型构造 `StreamingResponse` 或 `JSONResponse`。  
+**源码位置**：[L39–L79](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/entrypoints/openai/chat_completion/api_router.py#L39)
+
+#### 步骤 02：Chat Serving 入口、参数检查与渲染分发
+
+**核心入口**：`OpenAIServingChat.create_chat_completion()` / `render_chat_request()`  
+**执行功能**：检查消息列表和请求参数，并将 Chat 请求交给 Renderer；内部生成流程从这里开始，渲染入口负责把结构化 messages 转成模型输入表示。  
+**源码位置**：[create_chat_completion L271–L294；render_chat_request L251–L270](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/entrypoints/openai/chat_completion/serving.py#L251)
+
+#### 步骤 03：Chat Template 与输入渲染
+
+**核心入口**：`OnlineRenderer.render_chat()`  
+**执行功能**：应用模型 Chat Template，处理角色消息、工具调用及多模态输入预处理，并形成 EngineInput。  
+**源码位置**：[L237–L332](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/renderers/online_renderer.py#L237)
+
+#### 步骤 04：Serving 调用 Engine Client
+
+**核心入口**：`engine_client.generate()` 调用点  
+**执行功能**：将渲染后的 EngineInput、采样参数和请求标识交给 Engine Client；这一步是 Serving 与异步引擎的交界。  
+**源码位置**：[L382–L410](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/entrypoints/openai/chat_completion/serving.py#L382)
+
+#### 步骤 05：AsyncLLM 异步生成接口
+
+**核心入口**：`AsyncLLM.generate()`  
+**执行功能**：以异步生成器形式提供逐步输出能力；请求结果可被上层边生成边消费，而不是必须等完整字符串返回。  
+**源码位置**：[L702–L772](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/async_llm.py#L702)
+
+#### 步骤 06：输入处理与请求登记
+
+**核心入口**：`AsyncLLM.add_request()` / `InputProcessor.process_inputs()`  
+**执行功能**：接收已渲染 EngineInput 时走同步 `process_inputs()`；原始 Prompt 路径可能走 `process_inputs_async()`。随后准备请求状态。  
+**源码位置**：[AsyncLLM.add_request L396–L552](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/async_llm.py#L396)
+
+#### 步骤 07：请求提交到 Engine Core
+
+**核心入口**：`AsyncLLM._add_request()`  
+**执行功能**：完成前端侧请求登记，并将 EngineCoreRequest 提交给 Engine Core；输出侧的 RequestState 也需要与请求 ID 对应。  
+**源码位置**：[L553–L572](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/async_llm.py#L553)
+
+#### 步骤 08：Engine Core 接收请求
+
+**核心入口**：`EngineCore.add_request()`  
+**执行功能**：Engine Core 收到请求后，将其转换/登记为内部 Request，并交由 Scheduler 管理。  
+**源码位置**：[L520–L560](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L520)
+
+#### 步骤 09：Engine Core 主循环启动
+
+**核心入口**：`EngineCoreProc.run_busy_loop()`  
+**执行功能**：基础主路径持续处理客户端输入并推进 Engine Step；这是调度执行循环的驱动点，不直接执行 Transformer 每层计算。  
+**源码位置**：[L1708–L1718](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L1708)
+
+#### 步骤 10：处理客户端输入队列
+
+**核心入口**：`_process_input_queue()`  
+**执行功能**：从输入队列取出请求消息，并调用请求分发逻辑；新请求由此进入 Engine Core 内部处理。  
+**源码位置**：[L1731–L1750](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L1731)
+
+#### 步骤 11：按请求类型分发
+
+**核心入口**：`_handle_client_request()`  
+**执行功能**：识别 ADD、ABORT 等客户端消息类型；ADD 请求进入 Engine Core 的新增请求处理逻辑。  
+**源码位置**：[L1870–L1885](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L1870)
+
+#### 步骤 12：加入 Scheduler 等待/运行集合
+
+**核心入口**：`Scheduler.add_request()`  
+**执行功能**：把新 Request 纳入调度器管理，记录请求 token、状态及调度所需信息，等待后续 schedule 选择。  
+**源码位置**：[L2971–L3005](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/core/sched/scheduler.py#L2971)
+
+#### 步骤 13：生成本轮调度计划并申请 KV
+
+**核心入口**：`Scheduler.schedule()` → `KVCacheManager.allocate_slots()`  
+**执行功能**：按 token budget、请求进度、优先级和 KV 可用空间决定本轮计算哪些 token。KV Cache 分配发生在调度过程内部，而不是 schedule 返回后的独立阶段。  
+**源码位置**：[Scheduler.schedule L693–L850](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/core/sched/scheduler.py#L693)
+
+#### 步骤 14：EngineCore 驱动本轮执行
+
+**核心入口**：`EngineCore.step()`  
+**执行功能**：调用 Scheduler 生成计划，发起 `execute_model(..., non_block=True)`，等待执行结果；在基础路径中随后调用 `sample_tokens()` 并把结果交给 Scheduler 更新。  
+**源码位置**：[L656–L700](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L656)
+
+#### 步骤 15：GPU 输入与执行元数据准备
+
+**核心入口**：`GPUModelRunner.execute_model()`  
+**执行功能**：根据 SchedulerOutput 更新批次状态，准备 input tokens、positions、slot mapping、Attention Metadata 等模型执行输入。  
+**源码位置**：[Input prep L1734–L2025](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/model_runner.py#L1734)
+
+#### 步骤 16：Transformer 前向计算
+
+**核心入口**：`GPUModelRunner.execute_model()` 内部 forward 分支  
+**执行功能**：执行模型前向，按配置走 full graph、piecewise graph 或 eager 路径，得到后续采样需要的 hidden states / logits。  
+**源码位置**：[L2027–L2075](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/model_runner.py#L2027)
+
+#### 步骤 17：采样并选择下一个 Token
+
+**核心入口**：`GPUModelRunner.sample_tokens()` → `Sampler.__call__()`  
+**执行功能**：Engine Core 在模型执行结果就绪后进入采样阶段；Sampler 根据 logits、temperature、top-k/top-p、logits processors 和 grammar 等约束选择 token。  
+**源码位置**：[sample_tokens L2127–L2195](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/model_runner.py#L2127)
+
+#### 步骤 18：Scheduler 更新请求进度
+
+**核心入口**：`Scheduler.update_from_output()`  
+**执行功能**：接收 ModelRunnerOutput，更新已计算 token、生成 token、请求状态和完成标记；未完成请求进入后续调度轮次。  
+**源码位置**：[L2226–L2310](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/core/sched/scheduler.py#L2226)
+
+#### 步骤 19：Engine Core 处理本轮结果
+
+**核心入口**：`_process_engine_step()`  
+**执行功能**：主循环处理 Engine Step 结果并推进输出/事件处理；不要把它误认为 GPU 前向或采样函数。  
+**源码位置**：[L1769–L1779](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L1769)
+
+#### 步骤 20：后台输出处理与增量解码
+
+**核心入口**：`AsyncLLM._run_output_handler()` → `OutputProcessor.process_outputs()` → `Detokenizer.update()`  
+**执行功能**：后台任务持续获取 Engine Core 输出，按请求 ID 更新状态、执行增量 Detokenization、构造 RequestOutput 并放入请求级 collector。它与下一轮 GPU 执行可并发。  
+**源码位置**：[output handler L820–L900](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/async_llm.py#L820)
+
+#### 步骤 21：结果回到 Serving 并输出 HTTP
+
+**核心入口**：`AsyncLLM.generate()` → `chat_completion_stream_generator()` / `chat_completion_full_generator()`  
+**执行功能**：AsyncLLM 从 RequestOutputCollector 逐步 yield；Serving 将结果组织为 SSE chunk 或完整 JSON，Router 最终返回 HTTP 响应。  
+**源码位置**：[stream generator L449–L520](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/entrypoints/openai/chat_completion/serving.py#L449)
+
+**阅读时特别注意的边界**
+
+- `Scheduler.schedule()` 内部会通过 KV Cache 管理器申请缓存；不要把 `allocate_slots()` 画成 Scheduler 完成后的独立串行阶段。
+- `GPUModelRunner.execute_model()` 负责模型前向；在基础 EngineCore 路径中，执行结果就绪后再进入 `sample_tokens()`。
+- Attention、Linear、MLP 和 CUDA Kernel 的具体调用依模型架构、Attention Backend、编译模式和算子实现而变化；本章不把它们虚构成固定的单一 Python 调用链。
+- `AsyncLLM._run_output_handler()` 是后台输出处理任务，可能与 Engine Core 后续调度/执行重叠。
+
+### 2.3 如何正确理解这张图
+
 
 这张图需要结合三个事实阅读：
 
