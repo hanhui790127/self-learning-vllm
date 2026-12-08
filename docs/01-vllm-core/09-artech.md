@@ -1,7 +1,7 @@
 # vLLM V1：从接收到一个用户 Prompt 到最终输出的完整执行流程
 
-> **源码版本**：`hanhui790127/vllm-v0.35.0-study`\
-> **固定 Ref / Tag**：`v0.35.0-study`\
+> **源码版本**：`hanhui790127/vllm-v0.35.0-study`
+> **固定 Ref / Tag**：`v0.35.0-study`
 > **源码仓库**：<https://github.com/hanhui790127/vllm-v0.35.0-study>
 >
 > 本文中的源码链接均固定到
@@ -45,53 +45,9 @@ Parallel
 请求为例。它展示的是**逻辑主链路**，并非所有函数都在同一个线程中严格串行执行。特别是
 Engine Core 的模型执行循环与 AsyncLLM 的输出处理任务存在并发关系。
 
-``` mermaid
-flowchart TD
-    A["① 用户发送 Prompt<br/>HTTP POST /v1/chat/completions"]
-    B["② API Router<br/>create_chat_completion()"]
-    C["③ Chat Serving<br/>OpenAIServingChat.create_chat_completion()"]
-    D["④ 请求渲染<br/>render_chat_request()"]
-    E["⑤ OnlineRenderer<br/>render_chat()"]
-    F["⑥ 生成 EngineInput<br/>Chat Template / Tokenization / 多模态预处理"]
-    G["⑦ AsyncLLM.generate()"]
-    H["⑧ AsyncLLM.add_request()"]
-    I["⑨ InputProcessor<br/>process_inputs()"]
-    J["⑩ AsyncLLM._add_request()"]
-    K["⑪ EngineCore 请求入口<br/>EngineCore.add_request()"]
-    L["⑫ EngineCore 主循环<br/>run_busy_loop()"]
-    M["⑬ 输入队列处理<br/>_process_input_queue()"]
-    N["⑭ 客户端请求分发<br/>_handle_client_request()"]
-    O["⑮ Scheduler.add_request()"]
-    P["⑯ Scheduler.schedule()"]
-    Q["⑰ KV Cache 管理<br/>KVCacheManager.allocate_slots()"]
-    R["⑱ EngineCore.step()"]
-    S["⑲ GPUModelRunner.execute_model()"]
-    T["⑳ Input Preparation<br/>输入张量与 Attention Metadata"]
-    U["㉑ Transformer Forward<br/>模型前向计算 / logits"]
-    V["㉒ GPUModelRunner.sample_tokens()"]
-    W["㉓ Sampler.__call__()<br/>采样得到 Token ID"]
-    X["㉔ ModelRunnerOutput"]
-    Y["㉕ Scheduler.update_from_output()"]
-    Z{"㉖ 请求是否完成？"}
-    AA["㉗ 继续下一轮调度<br/>Scheduler.schedule()"]
-    AB["㉘ EngineCore 输出处理<br/>_process_engine_step()"]
-    AC["㉙ AsyncLLM 输出后台任务<br/>_run_output_handler()"]
-    AD["㉚ OutputProcessor.process_outputs()"]
-    AE["㉛ IncrementalDetokenizer.update()"]
-    AF["㉜ RequestOutputCollector<br/>将结果放入请求输出队列"]
-    AG["㉝ AsyncLLM.generate() yield"]
-    AH["㉞ Chat Stream / Full Generator"]
-    AI["㉟ HTTP 响应<br/>StreamingResponse / JSONResponse"]
-    AJ["用户收到生成文本"]
+![vLLM V1 从用户 Prompt 到最终 HTTP 响应的完整执行流程图](./vllm-v1-prompt-to-output-flow-v0.35.0-study.svg)
 
-    A --> B --> C --> D --> E --> F --> G --> H --> I --> J
-    J --> K
-    K --> L --> M --> N --> O --> P
-    P --> Q --> R --> S --> T --> U --> V --> W --> X --> Y --> Z
-    Z -- "未完成" --> AA --> P
-    Z -- "已完成 / 产生可交付输出" --> AB
-    AB --> AC --> AD --> AE --> AF --> AG --> AH --> AI --> AJ
-```
+> 流程图采用独立 SVG 文件，部署时请将本 Markdown 文件与 SVG 文件放在同一目录。
 
 ### 2.1 如何正确理解这张图
 
@@ -589,7 +545,7 @@ Embedding、Attention、MLP、Norm 等模块组成，最终得到用于后续 To
 **源码位置**
 
 -   [Transformer Forward
-    与不同执行路径](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/model_runner.py#L2027-L2075)
+    与不同执行路径](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/model_runner.py#L2027)
 
 ### 8.4 GPUModelRunner.sample_tokens()：进入 Token 采样
 
@@ -951,72 +907,39 @@ Prefill，再统一开始 Decode。
 
 ## 13. 按源码阅读顺序整理的核心函数索引
 
-下表按照一次请求的逻辑执行顺序组织，适合配合 OpenGrok 或 GitHub Blob
-页面逐个阅读。
+下表按照一次请求的逻辑执行顺序组织。**行号本身也是代码跳转链接**，点击即可打开固定版本 `v0.35.0-study` 对应的 GitHub 源码位置。
 
-  ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-               顺序 模块              核心函数 / 组件                        主要功能                         源码
-  ----------------- ----------------- -------------------------------------- -------------------------------- ------------------------------------------------------------------------------------------------------------------------------------------------------
-                  1 API Router        `create_chat_completion()`             接收 HTTP Chat                   [api_router.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/entrypoints/openai/chat_completion/api_router.py#L39-L79)
-                                                                             请求并选择响应类型               
-
-                  2 Chat Serving      `render_chat_request()`                将 Chat 请求交给 Renderer 渲染   [serving.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/entrypoints/openai/chat_completion/serving.py#L251-L270)
-
-                  3 Renderer          `OnlineRenderer.render_chat()`         Chat Template、输入预处理和      [online_renderer.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/renderers/online_renderer.py#L237-L332)
-                                                                             Tokenization                     
-
-                  4 AsyncLLM          `generate()`                           异步生成接口                     [async_llm.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/async_llm.py#L702-L772)
-
-                  5 AsyncLLM          `add_request()`                        输入处理并登记请求               [async_llm.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/async_llm.py#L396-L552)
-
-                  6 InputProcessor    `process_inputs()`                     规范化 Engine 输入               [input_processor.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/input_processor.py#L362-L430)
-
-                  7 AsyncLLM          `_add_request()`                       向 Engine Core 提交请求          [async_llm.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/async_llm.py#L553-L572)
-
-                  8 Engine Core       `add_request()`                        接收并登记请求                   [core.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L520-L560)
-
-                  9 Engine Core       `run_busy_loop()`                      驱动 Engine 主循环               [core.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L1708-L1718)
-
-                 10 Engine Core       `_process_input_queue()`               处理客户端输入队列               [core.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L1731-L1750)
-
-                 11 Engine Core       `_handle_client_request()`             分发客户端请求                   [core.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L1870-L1885)
-
-                 12 Scheduler         `add_request()`                        将请求加入调度器                 [scheduler.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/core/sched/scheduler.py#L2971-L3005)
-
-                 13 Scheduler         `schedule()`                           生成本轮调度计划                 [scheduler.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/core/sched/scheduler.py#L693-L850)
-
-                 14 KV Cache          `allocate_slots()`                     分配 KV Cache Block / Slot       [kv_cache_manager.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/core/kv_cache_manager.py#L391-L460)
-
-                 15 Engine Core       `step()`                               连接调度、执行、采样和状态更新   [core.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L656-L700)
-
-                 16 GPU Model Runner  `execute_model()`                      准备输入并执行模型前向           [model_runner.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/model_runner.py#L1734-L1770)
-
-                 17 GPU Model Runner  Input Preparation                      准备张量与 Attention Metadata    [model_runner.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/model_runner.py#L1800-L2025)
-
-                 18 GPU Model Runner  Transformer Forward                    执行模型前向计算                 [model_runner.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/model_runner.py#L2027-L2075)
-
-                 19 GPU Model Runner  `sample_tokens()`                      组织采样过程                     [model_runner.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/model_runner.py#L2127-L2195)
-
-                 20 Sampler           `Sampler.__call__()`                   根据 logits 和采样参数选择 Token [sampler.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/sample/sampler.py#L120-L180)
-
-                 21 Scheduler         `update_from_output()`                 更新请求进度和完成状态           [scheduler.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/core/sched/scheduler.py#L2226-L2310)
-
-                 22 Engine Core       `_process_engine_step()`               处理 Engine Step 结果            [core.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L1769-L1779)
-
-                 23 AsyncLLM          `_run_output_handler()`                后台获取并处理 Engine 输出       [async_llm.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/async_llm.py#L820-L900)
-
-                 24 OutputProcessor   `process_outputs()`                    更新请求状态并构造输出           [output_processor.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/output_processor.py#L707-L835)
-
-                 25 Detokenizer       `update()`                             将 Token ID 增量解码为文本       [detokenizer.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/detokenizer.py#L129-L183)
-
-                 26 Output Collector  `RequestOutputCollector`               暂存并交付请求级输出             [output_processor.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/output_processor.py#L51-L97)
-
-                 27 Chat Serving      `chat_completion_stream_generator()`   组织 SSE 流式响应                [serving.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/entrypoints/openai/chat_completion/serving.py#L449-L520)
-
-                 28 Chat Serving      `chat_completion_full_generator()`     组织完整 JSON 响应               [serving.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/entrypoints/openai/chat_completion/serving.py#L917-L1065)
-
-                 29 API Router        `StreamingResponse` / `JSONResponse`   返回 HTTP 响应                   [api_router.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/entrypoints/openai/chat_completion/api_router.py#L39-L79)
-  ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| 顺序 | 模块 | 核心函数 / 组件 | 主要功能 | 源码行号（点击跳转） |
+|---:|---|---|---|---|
+| 1 | API Router | `create_chat_completion()` | 接收 HTTP Chat 请求并选择响应类型 | [L39–L79](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/entrypoints/openai/chat_completion/api_router.py#L39) |
+| 2 | Chat Serving | `render_chat_request()` | 将 Chat 请求交给 Renderer 渲染 | [L251–L270](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/entrypoints/openai/chat_completion/serving.py#L251) |
+| 3 | Renderer | `OnlineRenderer.render_chat()` | Chat Template、输入预处理和 Tokenization | [L237–L332](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/renderers/online_renderer.py#L237) |
+| 4 | AsyncLLM | `generate()` | 异步生成接口 | [L702–L772](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/async_llm.py#L702) |
+| 5 | AsyncLLM | `add_request()` | 输入处理并登记请求 | [L396–L552](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/async_llm.py#L396) |
+| 6 | InputProcessor | `process_inputs()` | 规范化 Engine 输入 | [L362–L430](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/input_processor.py#L362) |
+| 7 | AsyncLLM | `_add_request()` | 向 Engine Core 提交请求 | [L553–L572](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/async_llm.py#L553) |
+| 8 | Engine Core | `add_request()` | 接收并登记请求 | [L520–L560](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L520) |
+| 9 | Engine Core | `run_busy_loop()` | 驱动 Engine 主循环 | [L1708–L1718](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L1708) |
+| 10 | Engine Core | `_process_input_queue()` | 处理客户端输入队列 | [L1731–L1750](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L1731) |
+| 11 | Engine Core | `_handle_client_request()` | 分发客户端请求 | [L1870–L1885](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L1870) |
+| 12 | Scheduler | `add_request()` | 将请求加入调度器 | [L2971–L3005](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/core/sched/scheduler.py#L2971) |
+| 13 | Scheduler | `schedule()` | 生成本轮调度计划 | [L693–L850](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/core/sched/scheduler.py#L693) |
+| 14 | KV Cache | `allocate_slots()` | 分配 KV Cache Block / Slot | [L391–L460](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/core/kv_cache_manager.py#L391) |
+| 15 | Engine Core | `step()` | 连接调度、执行、采样和状态更新 | [L656–L700](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L656) |
+| 16 | GPU Model Runner | `execute_model()` | 准备输入并执行模型前向 | [L1734–L1770](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/model_runner.py#L1734) |
+| 17 | GPU Model Runner | Input Preparation | 准备张量与 Attention Metadata | [L1800–L2025](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/model_runner.py#L1800) |
+| 18 | GPU Model Runner | Transformer Forward | 执行模型前向计算 | [L2027–L2075](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/model_runner.py#L2027) |
+| 19 | GPU Model Runner | `sample_tokens()` | 组织采样过程 | [L2127–L2195](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/model_runner.py#L2127) |
+| 20 | Sampler | `Sampler.__call__()` | 根据 logits 和采样参数选择 Token | [L120–L180](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/sample/sampler.py#L120) |
+| 21 | Scheduler | `update_from_output()` | 更新请求进度和完成状态 | [L2226–L2310](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/core/sched/scheduler.py#L2226) |
+| 22 | Engine Core | `_process_engine_step()` | 处理 Engine Step 结果 | [L1769–L1779](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L1769) |
+| 23 | AsyncLLM | `_run_output_handler()` | 后台获取并处理 Engine 输出 | [L820–L900](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/async_llm.py#L820) |
+| 24 | OutputProcessor | `process_outputs()` | 更新请求状态并构造输出 | [L707–L835](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/output_processor.py#L707) |
+| 25 | Detokenizer | `update()` | 将 Token ID 增量解码为文本 | [L129–L183](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/detokenizer.py#L129) |
+| 26 | Output Collector | `RequestOutputCollector` | 暂存并交付请求级输出 | [L51–L97](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/output_processor.py#L51) |
+| 27 | Chat Serving | `chat_completion_stream_generator()` | 组织 SSE 流式响应 | [L449–L520](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/entrypoints/openai/chat_completion/serving.py#L449) |
+| 28 | Chat Serving | `chat_completion_full_generator()` | 组织完整 JSON 响应 | [L917–L1065](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/entrypoints/openai/chat_completion/serving.py#L917) |
+| 29 | API Router | `StreamingResponse` / `JSONResponse` | 返回 HTTP 响应 | [L39–L79](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/entrypoints/openai/chat_completion/api_router.py#L39) |
 
 ------------------------------------------------------------------------
 
