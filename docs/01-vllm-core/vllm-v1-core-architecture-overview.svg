@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1200" viewBox="0 0 1300 1200">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker></defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="650.0" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#0f172a">vLLM V1 核心系统分层架构</text>
+<rect x="180" y="90" width="940" height="86" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="650.0" y="115" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">HTTP / OpenAI API</text>
+<text x="650.0" y="138" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">api_router.py · StreamingResponse / JSONResponse</text>
+<path d="M650,176 L650,202" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="180" y="216" width="940" height="86" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="650.0" y="241" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Chat Serving</text>
+<text x="650.0" y="264" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">serving.py · request validation / response generator</text>
+<path d="M650,302 L650,328" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="180" y="342" width="940" height="86" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+<text x="650.0" y="367" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Renderer &amp; Input Processor</text>
+<text x="650.0" y="390" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">online_renderer.py · input_processor.py</text>
+<path d="M650,428 L650,454" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="180" y="468" width="940" height="86" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="650.0" y="493" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">AsyncLLM Frontend</text>
+<text x="650.0" y="516" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">async_llm.py · request lifecycle / async output handler</text>
+<path d="M650,554 L650,580" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="180" y="594" width="940" height="86" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="650.0" y="619" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Engine Core</text>
+<text x="650.0" y="642" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">core.py · request queue / busy loop / step</text>
+<path d="M650,680 L650,706" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="180" y="720" width="940" height="86" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="650.0" y="745" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Scheduler &amp; KV Cache</text>
+<text x="650.0" y="768" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">scheduler.py · kv_cache_manager.py</text>
+<path d="M650,806 L650,832" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="180" y="846" width="940" height="86" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<text x="650.0" y="871" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Executor / GPU Model Runner</text>
+<text x="650.0" y="894" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">model_runner.py · input preparation / forward / sampling</text>
+<path d="M650,932 L650,958" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="180" y="972" width="940" height="86" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+<text x="650.0" y="997" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Output Processing</text>
+<text x="650.0" y="1020" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">output_processor.py · detokenizer.py · RequestOutputCollector</text>
+<text x="650" y="1110" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#475569">主数据流自上而下；请求控制、Engine 执行和输出回传之间存在异步/并发边界。</text>
+</svg>

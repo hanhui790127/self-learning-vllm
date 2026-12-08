@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1900" viewBox="0 0 1100 1900">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker></defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="550.0" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#0f172a">vLLM V1：Prompt 到 HTTP Response 完整执行主流程</text>
+<rect x="260" y="75" width="580" height="62" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="550.0" y="100" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">HTTP API Router</text>
+<text x="550.0" y="123" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">create_chat_completion()</text>
+<path d="M550,137 L550,157" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="169" width="580" height="62" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="550.0" y="194" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Chat Serving</text>
+<text x="550.0" y="217" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">render_chat_request / create_chat_completion</text>
+<path d="M550,231 L550,251" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="263" width="580" height="62" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="550.0" y="288" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Online Renderer</text>
+<text x="550.0" y="311" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">Chat Template / EngineInput</text>
+<path d="M550,325 L550,345" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="357" width="580" height="62" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="550.0" y="382" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">AsyncLLM Frontend</text>
+<text x="550.0" y="405" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">generate / add_request / _add_request</text>
+<path d="M550,419 L550,439" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="451" width="580" height="62" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="550.0" y="476" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Engine Core Request</text>
+<text x="550.0" y="499" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">add_request / input queue / dispatch</text>
+<path d="M550,513 L550,533" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="545" width="580" height="62" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="550.0" y="570" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Scheduler</text>
+<text x="550.0" y="593" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">add_request / schedule</text>
+<path d="M550,607 L550,627" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="639" width="580" height="62" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="550.0" y="664" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">KV Cache Manager</text>
+<text x="550.0" y="687" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">allocate_slots（调度内部）</text>
+<path d="M550,701 L550,721" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="733" width="580" height="62" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="550.0" y="758" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">EngineCore Step</text>
+<text x="550.0" y="781" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">execute_model → wait → sample_tokens</text>
+<path d="M550,795 L550,815" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="827" width="580" height="62" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="550.0" y="852" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">GPU Model Runner</text>
+<text x="550.0" y="875" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">input preparation / metadata</text>
+<path d="M550,889 L550,909" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="921" width="580" height="62" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="550.0" y="946" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Transformer Forward</text>
+<text x="550.0" y="969" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">full graph / piecewise graph / eager</text>
+<path d="M550,983 L550,1003" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="1015" width="580" height="62" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="550.0" y="1040" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Sampler</text>
+<text x="550.0" y="1063" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">sample_tokens / Sampler.__call__</text>
+<path d="M550,1077 L550,1097" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="1109" width="580" height="62" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="550.0" y="1134" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Scheduler Update</text>
+<text x="550.0" y="1157" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">update_from_output / finish state</text>
+<path d="M550,1171 L550,1191" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="1203" width="580" height="62" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+<text x="550.0" y="1228" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Engine Core Output</text>
+<text x="550.0" y="1251" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">_process_engine_step / output event</text>
+<path d="M550,1265 L550,1285" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="1297" width="580" height="62" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+<text x="550.0" y="1322" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Async Output Handler</text>
+<text x="550.0" y="1345" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">_run_output_handler（后台任务）</text>
+<path d="M550,1359 L550,1379" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="1391" width="580" height="62" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+<text x="550.0" y="1416" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Output Processor</text>
+<text x="550.0" y="1439" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">process_outputs / RequestState</text>
+<path d="M550,1453 L550,1473" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="1485" width="580" height="62" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+<text x="550.0" y="1510" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Incremental Detokenizer</text>
+<text x="550.0" y="1533" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">Token IDs → text</text>
+<path d="M550,1547 L550,1567" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="1579" width="580" height="62" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+<text x="550.0" y="1604" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Request Output Collector</text>
+<text x="550.0" y="1627" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">per-request queue</text>
+<path d="M550,1641 L550,1661" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="1673" width="580" height="62" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+<text x="550.0" y="1698" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">Chat Response Generator</text>
+<text x="550.0" y="1721" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">SSE stream or full JSON</text>
+<path d="M550,1735 L550,1755" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="260" y="1767" width="580" height="62" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+<text x="550.0" y="1792" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">HTTP Response</text>
+<text x="550.0" y="1815" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">StreamingResponse / JSONResponse</text>
+<text x="550" y="1835" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#475569">注意：输出处理任务与 Engine Core 执行循环并发；请求未完成时返回 Scheduler 继续下一轮。</text>
+</svg>

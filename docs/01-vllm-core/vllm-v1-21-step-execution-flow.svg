@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="900" viewBox="0 0 1800 900">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker></defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="900.0" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#0f172a">vLLM V1：21 步端到端执行流程（固定 v0.35.0-study）</text>
+<rect x="70" y="85" width="500" height="74" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="320.0" y="110" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">01. HTTP 路由接收请求</text>
+<text x="320.0" y="133" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`create_chat_completion()`</text>
+<path d="M320.0,159 L320.0,177" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="70" y="179" width="500" height="74" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="320.0" y="204" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">02. Chat Serving 入口、参数检查与渲染分发</text>
+<text x="320.0" y="227" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`OpenAIServingChat.create_chat_completion()` / `render_chat_request()`</text>
+<path d="M320.0,253 L320.0,271" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="70" y="273" width="500" height="74" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="320.0" y="298" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">03. Chat Template 与输入渲染</text>
+<text x="320.0" y="321" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`OnlineRenderer.render_chat()`</text>
+<path d="M320.0,347 L320.0,365" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="70" y="367" width="500" height="74" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="320.0" y="392" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">04. Serving 调用 Engine Client</text>
+<text x="320.0" y="415" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`engine_client.generate()` 调用点</text>
+<path d="M320.0,441 L320.0,459" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="70" y="461" width="500" height="74" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="320.0" y="486" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">05. AsyncLLM 异步生成接口</text>
+<text x="320.0" y="509" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`AsyncLLM.generate()`</text>
+<path d="M320.0,535 L320.0,553" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="70" y="555" width="500" height="74" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="320.0" y="580" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">06. 输入处理与请求登记</text>
+<text x="320.0" y="603" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`AsyncLLM.add_request()` / `InputProcessor.process_inputs()`</text>
+<path d="M320.0,629 L320.0,647" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="70" y="649" width="500" height="74" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="320.0" y="674" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">07. 请求提交到 Engine Core</text>
+<text x="320.0" y="697" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`AsyncLLM._add_request()`</text>
+<rect x="650" y="85" width="500" height="74" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="900.0" y="110" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">08. Engine Core 接收请求</text>
+<text x="900.0" y="133" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`EngineCore.add_request()`</text>
+<path d="M900.0,159 L900.0,177" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="650" y="179" width="500" height="74" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="900.0" y="204" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">09. Engine Core 主循环启动</text>
+<text x="900.0" y="227" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`EngineCoreProc.run_busy_loop()`</text>
+<path d="M900.0,253 L900.0,271" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="650" y="273" width="500" height="74" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="900.0" y="298" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">10. 处理客户端输入队列</text>
+<text x="900.0" y="321" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`_process_input_queue()`</text>
+<path d="M900.0,347 L900.0,365" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="650" y="367" width="500" height="74" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="900.0" y="392" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">11. 按请求类型分发</text>
+<text x="900.0" y="415" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`_handle_client_request()`</text>
+<path d="M900.0,441 L900.0,459" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="650" y="461" width="500" height="74" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="900.0" y="486" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">12. 加入 Scheduler 等待/运行集合</text>
+<text x="900.0" y="509" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`Scheduler.add_request()`</text>
+<path d="M900.0,535 L900.0,553" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="650" y="555" width="500" height="74" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="900.0" y="580" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">13. 生成本轮调度计划并申请 KV</text>
+<text x="900.0" y="603" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`Scheduler.schedule()` → `KVCacheManager.allocate_slots()`</text>
+<path d="M900.0,629 L900.0,647" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="650" y="649" width="500" height="74" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="900.0" y="674" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">14. EngineCore 驱动本轮执行</text>
+<text x="900.0" y="697" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`EngineCore.step()`</text>
+<rect x="1230" y="85" width="500" height="74" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="1480.0" y="110" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">15. GPU 输入与执行元数据准备</text>
+<text x="1480.0" y="133" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`GPUModelRunner.execute_model()`</text>
+<path d="M1480.0,159 L1480.0,177" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1230" y="179" width="500" height="74" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="1480.0" y="204" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">16. Transformer 前向计算</text>
+<text x="1480.0" y="227" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`GPUModelRunner.execute_model()` 内部 forward 分支</text>
+<path d="M1480.0,253 L1480.0,271" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1230" y="273" width="500" height="74" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="1480.0" y="298" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">17. 采样并选择下一个 Token</text>
+<text x="1480.0" y="321" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`GPUModelRunner.sample_tokens()` → `Sampler.__call__()`</text>
+<path d="M1480.0,347 L1480.0,365" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1230" y="367" width="500" height="74" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="1480.0" y="392" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">18. Scheduler 更新请求进度</text>
+<text x="1480.0" y="415" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`Scheduler.update_from_output()`</text>
+<path d="M1480.0,441 L1480.0,459" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1230" y="461" width="500" height="74" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="1480.0" y="486" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">19. Engine Core 处理本轮结果</text>
+<text x="1480.0" y="509" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`_process_engine_step()`</text>
+<path d="M1480.0,535 L1480.0,553" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1230" y="555" width="500" height="74" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+<text x="1480.0" y="580" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">20. 后台输出处理与增量解码</text>
+<text x="1480.0" y="603" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`AsyncLLM._run_output_handler()` → `OutputProcessor.process_outputs()` → `Detokenizer.update()`</text>
+<path d="M1480.0,629 L1480.0,647" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1230" y="649" width="500" height="74" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+<text x="1480.0" y="674" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0f172a">21. 结果回到 Serving 并输出 HTTP</text>
+<text x="1480.0" y="697" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#334155">`AsyncLLM.generate()` → `chat_completion_stream_generator()` / `chat_completion_full_generator()`</text>
+<path d="M570,610 C610,610 610,85 645,85" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M1150,610 C1190,610 1190,85 1225,85" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="900" y="1980" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#334155">并发提示：Engine Core 继续调度/执行时，AsyncLLM 后台输出处理可并行消费前一轮结果。</text>
+<text x="900" y="2010" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#475569">模型未结束：Scheduler → EngineCore Step → GPU 执行 → 采样 → 状态更新，进入下一轮。</text>
+</svg>
