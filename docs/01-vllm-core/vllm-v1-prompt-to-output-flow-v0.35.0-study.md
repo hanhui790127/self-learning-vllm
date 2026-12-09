@@ -47,6 +47,40 @@ Engine Core 的模型执行循环与 AsyncLLM 的输出处理任务存在并发�
 
 ![vLLM V1 从用户 Prompt 到最终 HTTP 响应的完整执行流程图](./vllm-v1-prompt-to-output-flow-v0.35.0-study.svg)
 
+#### 图 2-1 的可复制文本版：Prompt 到 HTTP Response 主流程
+
+以下内容与上方主流程图对应。函数名和源码文件路径均以固定版本 `v0.35.0-study` 为准；图中的箭头表示主要逻辑数据流，不代表所有函数都在同一线程中同步串行执行。
+
+| 顺序 | 阶段 / 节点 | 函数或组件 | 所在源码文件 |
+|---:|---|---|---|
+| 1 | HTTP API Router | `create_chat_completion()` | `vllm/entrypoints/openai/chat_completion/api_router.py` |
+| 2 | Chat Serving | `render_chat_request()`、`create_chat_completion()`、`_create_chat_completion()` | `vllm/entrypoints/openai/chat_completion/serving.py` |
+| 3 | Online Renderer | `OnlineRenderer.render_chat()` | `vllm/renderers/online_renderer.py` |
+| 4 | AsyncLLM 前端 | `AsyncLLM.generate()`、`AsyncLLM.add_request()`、`AsyncLLM._add_request()` | `vllm/v1/engine/async_llm.py` |
+| 5 | 输入处理 | `InputProcessor.process_inputs()` / `process_inputs_async()` | `vllm/v1/engine/input_processor.py` |
+| 6 | Engine Core 请求接入 | `EngineCore.add_request()` | `vllm/v1/engine/core.py` |
+| 7 | Engine Core 主循环 | `EngineCoreProc.run_busy_loop()`、`_process_input_queue()`、`_handle_client_request()` | `vllm/v1/engine/core.py` |
+| 8 | Scheduler | `Scheduler.add_request()`、`Scheduler.schedule()` | `vllm/v1/core/sched/scheduler.py` |
+| 9 | KV Cache 分配 | `KVCacheManager.allocate_slots()`（由调度过程调用） | `vllm/v1/core/kv_cache_manager.py` |
+| 10 | Engine Step | `EngineCore.step()` | `vllm/v1/engine/core.py` |
+| 11 | GPU 模型执行 | `GPUModelRunner.execute_model()` | `vllm/v1/worker/gpu/model_runner.py` |
+| 12 | Token 采样 | `GPUModelRunner.sample_tokens()`、`Sampler.__call__()` | `vllm/v1/worker/gpu/model_runner.py`；`vllm/v1/worker/gpu/sample/sampler.py` |
+| 13 | 调度状态更新 | `Scheduler.update_from_output()` | `vllm/v1/core/sched/scheduler.py` |
+| 14 | Engine Step 结果处理 | `_process_engine_step()` | `vllm/v1/engine/core.py` |
+| 15 | 后台输出处理 | `AsyncLLM._run_output_handler()` | `vllm/v1/engine/async_llm.py` |
+| 16 | 输出状态处理 | `OutputProcessor.process_outputs()` | `vllm/v1/engine/output_processor.py` |
+| 17 | 增量 Detokenization | `BaseIncrementalDetokenizer.update()` / `get_next_output_text()` | `vllm/v1/engine/detokenizer.py` |
+| 18 | 请求级输出队列 | `RequestOutputCollector` | `vllm/v1/engine/output_processor.py` |
+| 19 | Chat 响应生成 | `chat_completion_stream_generator()` / `chat_completion_full_generator()` | `vllm/entrypoints/openai/chat_completion/serving.py` |
+| 20 | HTTP 响应 | `StreamingResponse` / `JSONResponse`（响应构造位于 Router） | `vllm/entrypoints/openai/chat_completion/api_router.py` |
+
+**主链路（可复制）**：
+
+`HTTP Router` → `Chat Serving` → `OnlineRenderer` → `AsyncLLM` → `InputProcessor` → `EngineCore.add_request()` → `Engine Core 主循环` → `Scheduler.schedule()`（内部请求 `KVCacheManager.allocate_slots()`）→ `EngineCore.step()` → `GPUModelRunner.execute_model()` → `GPUModelRunner.sample_tokens()` / `Sampler.__call__()` → `Scheduler.update_from_output()` → `OutputProcessor / Detokenizer / RequestOutputCollector` → `Chat Serving Generator` → `StreamingResponse / JSONResponse`。
+
+**循环与并发边界**：请求尚未完成时，Scheduler 会继续安排后续 Engine Step；`AsyncLLM._run_output_handler()` 在后台处理 Engine Core 已产生的输出，可以与后续调度和 GPU 执行重叠。
+
+
 > 流程图采用独立 SVG 文件，部署时请将本 Markdown 文件与 SVG 文件放在同一目录。
 
 ### 2.1 详细双列执行流程图
@@ -57,6 +91,35 @@ Engine Core 执行与 AsyncLLM 后台输出处理是并发协作关系，不应�
 
 ![vLLM V1 详细双列端到端执行流程图](./vllm-v1-detailed-end-to-end-execution.svg)
 
+#### 图 2-2 的可复制文本版：详细双列端到端执行流程
+
+| 步骤 | 执行节点 | 关键函数 | 所在源码文件 |
+|---:|---|---|---|
+| 01 | HTTP 路由接收请求 | `create_chat_completion()` | `vllm/entrypoints/openai/chat_completion/api_router.py` |
+| 02 | Chat Serving 参数检查与渲染分发 | `OpenAIServingChat.create_chat_completion()`、`render_chat_request()` | `vllm/entrypoints/openai/chat_completion/serving.py` |
+| 03 | Chat Template 与输入渲染 | `OnlineRenderer.render_chat()` | `vllm/renderers/online_renderer.py` |
+| 04 | Serving 调用 Engine Client | `engine_client.generate()` 调用点 | `vllm/entrypoints/openai/chat_completion/serving.py` |
+| 05 | AsyncLLM 异步生成接口 | `AsyncLLM.generate()` | `vllm/v1/engine/async_llm.py` |
+| 06 | 输入处理与请求登记 | `AsyncLLM.add_request()`、`InputProcessor.process_inputs()` | `vllm/v1/engine/async_llm.py`；`vllm/v1/engine/input_processor.py` |
+| 07 | 请求提交到 Engine Core | `AsyncLLM._add_request()` | `vllm/v1/engine/async_llm.py` |
+| 08 | Engine Core 接收请求 | `EngineCore.add_request()` | `vllm/v1/engine/core.py` |
+| 09 | Engine Core 主循环启动 | `EngineCoreProc.run_busy_loop()` | `vllm/v1/engine/core.py` |
+| 10 | 处理客户端输入队列 | `_process_input_queue()` | `vllm/v1/engine/core.py` |
+| 11 | 按请求类型分发 | `_handle_client_request()` | `vllm/v1/engine/core.py` |
+| 12 | 加入 Scheduler 等待 / 运行集合 | `Scheduler.add_request()` | `vllm/v1/core/sched/scheduler.py` |
+| 13 | 生成本轮调度计划并申请 KV | `Scheduler.schedule()` → `KVCacheManager.allocate_slots()` | `vllm/v1/core/sched/scheduler.py`；`vllm/v1/core/kv_cache_manager.py` |
+| 14 | EngineCore 驱动本轮执行 | `EngineCore.step()` | `vllm/v1/engine/core.py` |
+| 15 | GPU 输入与执行元数据准备 | `GPUModelRunner.execute_model()` | `vllm/v1/worker/gpu/model_runner.py` |
+| 16 | Transformer 前向计算 | `GPUModelRunner.execute_model()` 内部 forward 分支 | `vllm/v1/worker/gpu/model_runner.py`（具体模型 forward 由模型实现及配置决定） |
+| 17 | 采样并选择下一个 Token | `GPUModelRunner.sample_tokens()` → `Sampler.__call__()` | `vllm/v1/worker/gpu/model_runner.py`；`vllm/v1/worker/gpu/sample/sampler.py` |
+| 18 | Scheduler 更新请求进度 | `Scheduler.update_from_output()` | `vllm/v1/core/sched/scheduler.py` |
+| 19 | Engine Core 处理本轮结果 | `_process_engine_step()` | `vllm/v1/engine/core.py` |
+| 20 | 后台输出处理与增量解码 | `AsyncLLM._run_output_handler()` → `OutputProcessor.process_outputs()` → `Detokenizer.update()` | `vllm/v1/engine/async_llm.py`；`vllm/v1/engine/output_processor.py`；`vllm/v1/engine/detokenizer.py` |
+| 21 | 结果回到 Serving 并输出 HTTP | `AsyncLLM.generate()` → `chat_completion_stream_generator()` / `chat_completion_full_generator()` | `vllm/v1/engine/async_llm.py`；`vllm/entrypoints/openai/chat_completion/serving.py` |
+
+**执行关系补充**：第 13 步的 KV Cache 分配属于 `Scheduler.schedule()` 调度过程内部；第 15、16 步由 GPU Model Runner 组织输入并执行模型；第 17 步是独立采样阶段。第 20 步的后台输出处理与 Engine Core 后续轮次可以并发。
+
+
 > 此图为主流程图的详细展开，不替代后续章节的函数逐项说明和完整函数入口索引表。
 
 
@@ -65,6 +128,39 @@ Engine Core 执行与 AsyncLLM 后台输出处理是并发协作关系，不应�
 下面按一次典型 OpenAI Chat Completions 请求的时间顺序展开。每一步同时标明职责、入口函数和固定版本源码位置。这里的“步骤顺序”表示逻辑数据流；Engine Core 执行循环与 AsyncLLM 输出后台任务并发运行，因此第 20 步可能与第 14–19 步的后续轮次重叠。
 
 ![vLLM V1 21 步端到端执行流程图](./vllm-v1-21-step-execution-flow.svg)
+
+#### 图 2-3 的可复制文本版：21 步端到端执行过程
+
+下面将图中每一个节点转换为可选择、复制和检索的 Markdown 文本，并为每个函数标出所在文件。
+
+| 步骤 | 图中节点 / 功能 | 函数或调用点 | 所在源码文件 |
+|---:|---|---|---|
+| 01 | HTTP 路由接收请求 | `create_chat_completion()` | `vllm/entrypoints/openai/chat_completion/api_router.py` |
+| 02 | Chat Serving 入口、参数检查与渲染分发 | `OpenAIServingChat.create_chat_completion()` / `render_chat_request()` | `vllm/entrypoints/openai/chat_completion/serving.py` |
+| 03 | Chat Template 与输入渲染 | `OnlineRenderer.render_chat()` | `vllm/renderers/online_renderer.py` |
+| 04 | Serving 调用 Engine Client | `engine_client.generate()` 调用点 | `vllm/entrypoints/openai/chat_completion/serving.py` |
+| 05 | AsyncLLM 异步生成接口 | `AsyncLLM.generate()` | `vllm/v1/engine/async_llm.py` |
+| 06 | 输入处理与请求登记 | `AsyncLLM.add_request()` / `InputProcessor.process_inputs()` | `vllm/v1/engine/async_llm.py`；`vllm/v1/engine/input_processor.py` |
+| 07 | 请求提交到 Engine Core | `AsyncLLM._add_request()` | `vllm/v1/engine/async_llm.py` |
+| 08 | Engine Core 接收请求 | `EngineCore.add_request()` | `vllm/v1/engine/core.py` |
+| 09 | Engine Core 主循环启动 | `EngineCoreProc.run_busy_loop()` | `vllm/v1/engine/core.py` |
+| 10 | 处理客户端输入队列 | `_process_input_queue()` | `vllm/v1/engine/core.py` |
+| 11 | 按请求类型分发 | `_handle_client_request()` | `vllm/v1/engine/core.py` |
+| 12 | 加入 Scheduler 等待 / 运行集合 | `Scheduler.add_request()` | `vllm/v1/core/sched/scheduler.py` |
+| 13 | 生成本轮调度计划并申请 KV | `Scheduler.schedule()` → `KVCacheManager.allocate_slots()` | `vllm/v1/core/sched/scheduler.py`；`vllm/v1/core/kv_cache_manager.py` |
+| 14 | EngineCore 驱动本轮执行 | `EngineCore.step()` | `vllm/v1/engine/core.py` |
+| 15 | GPU 输入与执行元数据准备 | `GPUModelRunner.execute_model()` | `vllm/v1/worker/gpu/model_runner.py` |
+| 16 | Transformer 前向计算 | `GPUModelRunner.execute_model()` 内部 forward 分支 | `vllm/v1/worker/gpu/model_runner.py` |
+| 17 | 采样并选择下一个 Token | `GPUModelRunner.sample_tokens()` → `Sampler.__call__()` | `vllm/v1/worker/gpu/model_runner.py`；`vllm/v1/worker/gpu/sample/sampler.py` |
+| 18 | Scheduler 更新请求进度 | `Scheduler.update_from_output()` | `vllm/v1/core/sched/scheduler.py` |
+| 19 | Engine Core 处理本轮结果 | `_process_engine_step()` | `vllm/v1/engine/core.py` |
+| 20 | 后台输出处理与增量解码 | `AsyncLLM._run_output_handler()` → `OutputProcessor.process_outputs()` → `Detokenizer.update()` | `vllm/v1/engine/async_llm.py`；`vllm/v1/engine/output_processor.py`；`vllm/v1/engine/detokenizer.py` |
+| 21 | 结果回到 Serving 并输出 HTTP | `AsyncLLM.generate()` → `chat_completion_stream_generator()` / `chat_completion_full_generator()` | `vllm/v1/engine/async_llm.py`；`vllm/entrypoints/openai/chat_completion/serving.py` |
+
+**请求未结束时的循环**：`Scheduler.schedule()` → `EngineCore.step()` → `GPUModelRunner.execute_model()` → `GPUModelRunner.sample_tokens()` → `Scheduler.update_from_output()`，随后进入下一轮调度。
+
+**并发提示**：Engine Core 继续调度 / 执行时，`AsyncLLM._run_output_handler()` 可并行消费前一轮结果。
+
 
 #### 步骤 01：HTTP 路由接收请求
 
@@ -1176,6 +1272,18 @@ Token，并维护请求执行进度。
 
 ![vLLM V1 三个相互协作的执行循环](./vllm-v1-three-cooperating-loops.svg)
 
+#### 图 15-1 的可复制文本版：三个相互协作的执行循环
+
+| 循环 | 主要执行顺序 | 关键函数 / 组件 | 所在源码文件 |
+|---|---|---|---|
+| ① Engine Core 执行循环 | 主循环 → 输入队列 → 请求分发 → Engine Step 结果处理 → 下一轮 | `EngineCoreProc.run_busy_loop()`、`_process_input_queue()`、`_handle_client_request()`、`_process_engine_step()`、`EngineCore.step()` | `vllm/v1/engine/core.py` |
+| ① Engine Core 调度子流程 | 调度 → 模型执行 → 采样 → 状态更新 | `Scheduler.schedule()`、`GPUModelRunner.execute_model()`、`GPUModelRunner.sample_tokens()`、`Scheduler.update_from_output()` | `vllm/v1/core/sched/scheduler.py`；`vllm/v1/worker/gpu/model_runner.py` |
+| ② 请求级生成循环 | 接收调用 → 登记请求 → 提交 Engine → 按请求 yield 结果 | `AsyncLLM.generate()`、`AsyncLLM.add_request()`、`AsyncLLM._add_request()`、`RequestOutputCollector` | `vllm/v1/engine/async_llm.py`；`vllm/v1/engine/output_processor.py` |
+| ③ 后台输出处理循环 | 获取 Engine 输出 → 更新请求输出状态 → 增量解码 → 放入请求级 Collector | `AsyncLLM._run_output_handler()`、`OutputProcessor.process_outputs()`、`BaseIncrementalDetokenizer.update()`、`RequestOutputCollector` | `vllm/v1/engine/async_llm.py`；`vllm/v1/engine/output_processor.py`；`vllm/v1/engine/detokenizer.py` |
+
+**循环之间如何协作**：Engine Core 产生带请求标识的输出；后台输出处理根据请求 ID 找到对应状态，完成增量解码并写入 `RequestOutputCollector`；请求级生成循环从对应 Collector 读取结果并向上层 yield。后台输出处理与 GPU 后续执行可以重叠，因此这不是单线程中的单向串行链。
+
+
 > 图中区分 Engine Core 执行循环、模型推理循环和异步输出循环。它们相互协作，但不是一个严格串行的单线程调用链。
 
 
@@ -1244,6 +1352,23 @@ Token，并维护请求执行进度。
 从一次用户 Prompt 的完整执行过程来看，vLLM V1 可以抽象为以下几层：
 
 ![vLLM V1 核心系统分层架构图](./vllm-v1-core-architecture-overview.svg)
+
+#### 图 17-1 的可复制文本版：核心系统分层架构
+
+| 层次 | 图中模块 | 主要文件 | 关键函数 / 组件（对应文件） |
+|---:|---|---|---|
+| 1 | HTTP / OpenAI API | `vllm/entrypoints/openai/chat_completion/api_router.py` | `create_chat_completion()` — `vllm/entrypoints/openai/chat_completion/api_router.py`；`StreamingResponse` / `JSONResponse` 的响应构造也位于该文件 |
+| 2 | Chat Serving | `vllm/entrypoints/openai/chat_completion/serving.py` | `render_chat_request()`、`create_chat_completion()`、`_create_chat_completion()`、`chat_completion_stream_generator()`、`chat_completion_full_generator()` — 均位于 `vllm/entrypoints/openai/chat_completion/serving.py` |
+| 3 | Renderer & Input Processor | `vllm/renderers/online_renderer.py`；`vllm/v1/engine/input_processor.py` | `OnlineRenderer.render_chat()` — `vllm/renderers/online_renderer.py`；`process_inputs()` / `process_inputs_async()` — `vllm/v1/engine/input_processor.py` |
+| 4 | AsyncLLM Frontend | `vllm/v1/engine/async_llm.py` | `AsyncLLM.generate()`、`AsyncLLM.add_request()`、`AsyncLLM._add_request()`、`AsyncLLM._run_output_handler()` — `vllm/v1/engine/async_llm.py` |
+| 5 | Engine Core | `vllm/v1/engine/core.py` | `EngineCore.add_request()`、`EngineCore.step()`、`EngineCoreProc.run_busy_loop()`、`_process_input_queue()`、`_handle_client_request()`、`_process_engine_step()` — `vllm/v1/engine/core.py` |
+| 6 | Scheduler & KV Cache | `vllm/v1/core/sched/scheduler.py`；`vllm/v1/core/kv_cache_manager.py` | `Scheduler.add_request()`、`Scheduler.schedule()`、`Scheduler.update_from_output()` — `vllm/v1/core/sched/scheduler.py`；`KVCacheManager.allocate_slots()` — `vllm/v1/core/kv_cache_manager.py` |
+| 7 | Executor / GPU Model Runner | `vllm/v1/worker/gpu/model_runner.py` | `GPUModelRunner.execute_model()`、`GPUModelRunner.sample_tokens()` — `vllm/v1/worker/gpu/model_runner.py`；模型 forward 的具体实现随模型类和执行配置变化 |
+| 8 | Sampler | `vllm/v1/worker/gpu/sample/sampler.py` | `Sampler.__call__()` — `vllm/v1/worker/gpu/sample/sampler.py` |
+| 9 | Output Processing | `vllm/v1/engine/output_processor.py`；`vllm/v1/engine/detokenizer.py` | `OutputProcessor.process_outputs()`、`RequestOutputCollector` — `vllm/v1/engine/output_processor.py`；`BaseIncrementalDetokenizer.update()` — `vllm/v1/engine/detokenizer.py` |
+
+**主数据流**：HTTP / OpenAI API → Chat Serving → Renderer / Input Processor → AsyncLLM → Engine Core → Scheduler / KV Cache → Executor / GPU Model Runner → Sampler → Scheduler 状态更新 → Output Processing → Chat Serving → HTTP Response。请求控制流、Engine 执行流和输出回传流之间存在异步 / 并发边界。
+
 
 > 图中展示从 HTTP 接入、请求处理、Engine 调度、GPU 推理到输出交付的主要模块层次。
 
