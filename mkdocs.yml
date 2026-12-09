@@ -79,4 +79,4 @@ nav:
       - 7. CUDA Graph: 01-vllm-core/07-cuda-graph.md
       - 8. 多 GPU 推理: 01-vllm-core/08-multi-gpu-inference.md
       - 9. 架构: 01-vllm-core/vllm-v1-prompt-to-output-flow-v0.35.0-study.md
-      - 10. sample 01-vllm-core/vllm-v1-prompt-to-output-flow-chapter13-only.md
+      - 10. sample: 01-vllm-core/vllm-v1-prompt-to-output-flow-chapter13-only.md
