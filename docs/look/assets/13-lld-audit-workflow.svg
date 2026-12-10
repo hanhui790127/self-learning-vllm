@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720">
+<defs><style>
+.t{font:700 26px Arial,sans-serif;fill:#172033}.h{font:700 20px Arial,sans-serif;fill:#172033}.p{font:16px Arial,sans-serif;fill:#344054}.s{font:14px Arial,sans-serif;fill:#475467}.box{fill:#f8fafc;stroke:#64748b;stroke-width:2;rx:14}.blue{fill:#eff6ff;stroke:#3b82f6;stroke-width:2;rx:14}.green{fill:#ecfdf3;stroke:#16a34a;stroke-width:2;rx:14}.amber{fill:#fffbeb;stroke:#d97706;stroke-width:2;rx:14}.arrow{stroke:#475467;stroke-width:3;fill:none;marker-end:url(#a)}
+</style><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#475467"/></marker></defs>
+<text x="60" y="55" class="t">vLLM V1 LLD：13 篇文档一致性审查与源码深化路径</text>
+<rect x="60" y="100" width="280" height="130" class="blue"/><text x="85" y="140" class="h">阶段 1：结构审查</text><text x="85" y="175" class="p">章节映射 · 术语 · 资源引用</text><text x="85" y="202" class="s">00–12 目录与图文件</text>
+<rect x="410" y="100" width="280" height="130" class="amber"/><text x="435" y="140" class="h">阶段 2：接口合同</text><text x="435" y="175" class="p">对象字段 · 状态 owner</text><text x="435" y="202" class="s">请求 / 调度 / KV / 输出</text>
+<rect x="760" y="100" width="280" height="130" class="blue"/><text x="785" y="140" class="h">阶段 3：源码追踪</text><text x="785" y="175" class="p">入口 → 功能函数 → 下游</text><text x="785" y="202" class="s">定义、调用点、测试证据</text>
+<rect x="1110" y="100" width="230" height="130" class="green"/><text x="1135" y="140" class="h">阶段 4：回归</text><text x="1135" y="175" class="p">流程图 · 索引</text><text x="1135" y="202" class="s">跨篇一致性复核</text>
+<path d="M340 165 H405 M690 165 H755 M1040 165 H1105" class="arrow"/>
+<text x="60" y="300" class="h">跨章节端到端主链（每条边需标注真实关系类型）</text>
+<g>
+<rect x="55" y="350" width="190" height="100" class="box"/><text x="82" y="390" class="h">01–02</text><text x="82" y="420" class="p">入口 / 输入处理</text>
+<rect x="285" y="350" width="190" height="100" class="box"/><text x="312" y="390" class="h">03</text><text x="312" y="420" class="p">Engine Core</text>
+<rect x="515" y="350" width="190" height="100" class="box"/><text x="542" y="390" class="h">04–05</text><text x="542" y="420" class="p">Scheduler / KV</text>
+<rect x="745" y="350" width="190" height="100" class="box"/><text x="772" y="390" class="h">06–07</text><text x="772" y="420" class="p">Executor / Worker</text>
+<rect x="975" y="350" width="190" height="100" class="box"/><text x="1002" y="390" class="h">08–11</text><text x="1002" y="420" class="p">Runner / Model / Kernel</text>
+<rect x="1205" y="350" width="160" height="100" class="box"/><text x="1232" y="390" class="h">12</text><text x="1232" y="420" class="p">Distributed</text>
+<path d="M245 400 H280 M475 400 H510 M705 400 H740 M935 400 H970 M1165 400 H1200" class="arrow"/>
+</g>
+<rect x="60" y="520" width="1280" height="130" class="green"/>
+<text x="90" y="560" class="h">每个关键 API 的证据链</text>
+<text x="90" y="595" class="p">定义位置 + 直接调用者 + 下游调用 + 输入/输出字段 + 状态副作用 + 并发边界 + 错误路径 + 测试证据</text>
+<text x="90" y="625" class="s">区分 Call（直接调用）、Submit/Completion（异步完成）、Message/Data Handoff（消息交接）、State Update（状态反馈）</text>
+</svg>

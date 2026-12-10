@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="620" viewBox="0 0 1400 620" role="img" aria-labelledby="t d">
+<title id="t">Triton attention call chain</title><desc id="d">TritonAttentionBackend selects TritonAttentionImpl and metadata builder; model attention invokes Impl forward, which reads paged KV and calls unified_attention wrapper, which launches Triton JIT kernel and optional segment reduction.</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#355c7d"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172b4d}.n{fill:#f4f7fb;stroke:#355c7d;stroke-width:2;rx:11}.g{fill:#eef8f3;stroke:#3b8064;stroke-width:2;rx:11}.y{fill:#fff7e8;stroke:#9b742b;stroke-width:2;rx:11}.a{stroke:#355c7d;stroke-width:2.5;fill:none;marker-end:url(#a)}.h{font-size:22px;font-weight:bold}.p{font-size:17px}.s{font-size:14px;fill:#43536b}</style></defs>
+<text x="700" y="40" text-anchor="middle" class="h">TRITON_ATTN：从 Backend 到 Triton JIT Kernel</text>
+<rect class="n" x="35" y="115" width="245" height="90"/><text x="157" y="150" text-anchor="middle" class="h">TritonAttentionBackend</text><text x="157" y="180" text-anchor="middle" class="p">Impl + Builder class</text>
+<rect class="n" x="335" y="115" width="245" height="90"/><text x="457" y="150" text-anchor="middle" class="h">TritonAttentionImpl</text><text x="457" y="180" text-anchor="middle" class="p">forward(Q,K,V,KV,metadata)</text>
+<rect class="g" x="635" y="115" width="245" height="90"/><text x="757" y="150" text-anchor="middle" class="h">unified_attention()</text><text x="757" y="180" text-anchor="middle" class="p">mode / layout / grid selection</text>
+<rect class="y" x="935" y="115" width="245" height="90"/><text x="1057" y="150" text-anchor="middle" class="h">kernel_unified_attention</text><text x="1057" y="180" text-anchor="middle" class="p">@triton.jit</text>
+<rect class="g" x="1230" y="115" width="145" height="90"/><text x="1302" y="150" text-anchor="middle" class="h">Output</text><text x="1302" y="180" text-anchor="middle" class="p">Tensor</text>
+<path class="a" d="M280 160 H335"/><path class="a" d="M580 160 H635"/><path class="a" d="M880 160 H935"/><path class="a" d="M1180 160 H1230"/>
+<rect class="n" x="335" y="330" width="245" height="90"/><text x="457" y="365" text-anchor="middle" class="h">do_kv_cache_update()</text><text x="457" y="395" text-anchor="middle" class="p">separate write path</text>
+<rect class="n" x="635" y="330" width="245" height="90"/><text x="757" y="365" text-anchor="middle" class="h">triton_reshape_and_cache</text><text x="757" y="395" text-anchor="middle" class="p">slot_mapping → physical KV slot</text>
+<path class="a" d="M457 205 V330"/><path class="a" d="M580 375 H635"/>
+<text x="700" y="500" text-anchor="middle" class="s">Attention read path：Impl.forward → unified_attention → JIT kernel；KV write path：do_kv_cache_update → reshape/cache kernel。</text>
+<text x="700" y="535" text-anchor="middle" class="s">Backend declares forward_includes_kv_cache_update=False, so these are separate operations.</text>
+</svg>

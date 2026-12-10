@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="560" viewBox="0 0 1300 560" role="img" aria-labelledby="t d">
+<title id="t">GPU Worker pipeline parallel execution</title><desc id="d">Worker waits prior sends, receives intermediate tensors for non-first pipeline stages, runs Model Runner, then returns final output or sends intermediate tensors to the next stage.</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#355c7d"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172b4d}.n{fill:#f4f7fb;stroke:#355c7d;stroke-width:2;rx:12}.g{fill:#eef8f3;stroke:#3b8064;stroke-width:2;rx:12}.y{fill:#fff7e8;stroke:#9b742b;stroke-width:2;rx:12}.a{stroke:#355c7d;stroke-width:2.5;fill:none;marker-end:url(#a)}.h{font-size:22px;font-weight:bold}.p{font-size:17px}.s{font-size:15px;fill:#43536b}</style></defs>
+<text x="650" y="40" text-anchor="middle" class="h">Worker.execute_model()：Pipeline Parallel 发送 / 接收边界</text>
+<rect class="n" x="55" y="125" width="235" height="90"/><text x="172" y="162" text-anchor="middle" class="h">SchedulerOutput</text><text x="172" y="190" text-anchor="middle" class="p">本轮调度计划</text>
+<rect class="y" x="355" y="125" width="235" height="90"/><text x="472" y="162" text-anchor="middle" class="h">Wait previous sends</text><text x="472" y="190" text-anchor="middle" class="p">_pp_send_work handles</text>
+<rect class="n" x="655" y="125" width="235" height="90"/><text x="772" y="162" text-anchor="middle" class="h">PP receive (if not first)</text><text x="772" y="190" text-anchor="middle" class="p">transport.recv / irecv</text>
+<rect class="g" x="955" y="125" width="285" height="90"/><text x="1097" y="162" text-anchor="middle" class="h">ModelRunner.execute_model()</text><text x="1097" y="190" text-anchor="middle" class="p">forward / model execution</text>
+<path class="a" d="M290 170 H355"/><path class="a" d="M590 170 H655"/><path class="a" d="M890 170 H955"/>
+<path class="a" d="M1097 215 V290 H790 V340"/>
+<rect class="g" x="655" y="340" width="270" height="95"/><text x="790" y="377" text-anchor="middle" class="h">Final PP stage?</text><text x="790" y="405" text-anchor="middle" class="p">ModelRunnerOutput / AsyncOutput</text>
+<rect class="y" x="1010" y="340" width="230" height="95"/><text x="1125" y="377" text-anchor="middle" class="h">Non-final stage</text><text x="1125" y="405" text-anchor="middle" class="p">IntermediateTensors</text>
+<path class="a" d="M925 388 H1010"/><text x="965" y="368" text-anchor="middle" class="s">No</text><text x="790" y="465" text-anchor="middle" class="s">Yes → return ModelRunnerOutput / AsyncModelRunnerOutput / None</text>
+<path class="a" d="M1125 435 V490 H1220"/><text x="1138" y="475" class="s">send to next PP rank</text>
+<text x="650" y="530" text-anchor="middle" class="s">非首 rank 接收前一 stage 的 activation；非末 rank 发送中间 Tensor；最终输出只在最后 stage 返回 EngineCore。</text>
+</svg>

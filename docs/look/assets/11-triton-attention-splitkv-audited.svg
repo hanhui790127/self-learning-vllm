@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="640" viewBox="0 0 1400 640" role="img" aria-labelledby="t d">
+<title id="t">Triton Paged Attention 2D and 3D split KV</title><desc id="d">2D attention processes the full KV sequence in one tile loop; 3D split-KV partitions sequence into segments, each writes partial output, max and exp sum, then reduce_segments combines them stably.</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#355c7d"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172b4d}.n{fill:#f4f7fb;stroke:#355c7d;stroke-width:2;rx:11}.g{fill:#eef8f3;stroke:#3b8064;stroke-width:2;rx:11}.y{fill:#fff7e8;stroke:#9b742b;stroke-width:2;rx:11}.a{stroke:#355c7d;stroke-width:2.5;fill:none;marker-end:url(#a)}.h{font-size:22px;font-weight:bold}.p{font-size:17px}.s{font-size:14px;fill:#43536b}</style></defs>
+<text x="700" y="40" text-anchor="middle" class="h">Triton Paged Attention：2D full-sequence 与 3D Split-KV</text>
+<rect class="n" x="50" y="95" width="590" height="95"/><text x="345" y="132" text-anchor="middle" class="h">2D Path</text><text x="345" y="162" text-anchor="middle" class="p">Grid = (Q blocks, KV heads) · full KV tile loop · direct output</text>
+<rect class="n" x="760" y="95" width="590" height="95"/><text x="1055" y="132" text-anchor="middle" class="h">3D Split-KV Path</text><text x="1055" y="162" text-anchor="middle" class="p">Grid = (Q blocks, KV heads, segments)</text>
+<rect class="g" x="760" y="245" width="170" height="90"/><text x="845" y="280" text-anchor="middle" class="h">Segment 0</text><text x="845" y="308" text-anchor="middle" class="p">partial O / M / L</text>
+<rect class="g" x="970" y="245" width="170" height="90"/><text x="1055" y="280" text-anchor="middle" class="h">Segment 1</text><text x="1055" y="308" text-anchor="middle" class="p">partial O / M / L</text>
+<rect class="g" x="1180" y="245" width="170" height="90"/><text x="1265" y="280" text-anchor="middle" class="h">Segment N</text><text x="1265" y="308" text-anchor="middle" class="p">partial O / M / L</text>
+<path class="a" d="M1055 190 V220 H845 V245"/><path class="a" d="M1055 190 V245"/><path class="a" d="M1055 220 H1265 V245"/>
+<rect class="y" x="850" y="405" width="410" height="100"/><text x="1055" y="445" text-anchor="middle" class="h">reduce_segments()</text><text x="1055" y="475" text-anchor="middle" class="p">global max → rescale partial exp-sum / output</text>
+<path class="a" d="M845 335 V375 H1055 V405"/><path class="a" d="M1055 335 V405"/><path class="a" d="M1265 335 V375 H1055 V405"/>
+<rect class="g" x="850" y="545" width="410" height="65"/><text x="1055" y="585" text-anchor="middle" class="h">Final normalized output</text><path class="a" d="M1055 505 V545"/>
+<text x="345" y="260" text-anchor="middle" class="s">Online softmax over the complete KV sequence</text><text x="345" y="290" text-anchor="middle" class="s">one program handles a Q tile × KV head</text><text x="345" y="320" text-anchor="middle" class="s">used when the 2D launch is sufficiently parallel</text>
+<text x="700" y="630" text-anchor="middle" class="s">3D partials cannot be summed directly: each segment has its own softmax max M and denominator L, so the epilogue rescales them first.</text>
+</svg>

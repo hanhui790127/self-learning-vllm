@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="620" viewBox="0 0 1300 620" role="img" aria-labelledby="t d">
+<title id="t">GPU Worker lifecycle</title><desc id="d">Worker wrapper initialization, device setup, model runner construction, model loading, KV cache initialization, warmup and execution.</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#355c7d"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172b4d}.n{fill:#f4f7fb;stroke:#355c7d;stroke-width:2;rx:12}.g{fill:#eef8f3;stroke:#3b8064;stroke-width:2;rx:12}.y{fill:#fff7e8;stroke:#9b742b;stroke-width:2;rx:12}.a{stroke:#355c7d;stroke-width:2.5;fill:none;marker-end:url(#a)}.h{font-size:23px;font-weight:bold}.p{font-size:18px}.s{font-size:15px;fill:#43536b}</style></defs>
+<text x="650" y="40" text-anchor="middle" class="h">GPU Worker 生命周期：对象构造、资源准备与请求执行</text>
+<rect class="n" x="55" y="100" width="240" height="105"/><text x="175" y="140" text-anchor="middle" class="h">WorkerWrapperBase</text><text x="175" y="172" text-anchor="middle" class="p">init_worker()</text>
+<rect class="n" x="355" y="100" width="240" height="105"/><text x="475" y="140" text-anchor="middle" class="h">Worker.init_device()</text><text x="475" y="172" text-anchor="middle" class="p">rank / device / dist env</text>
+<rect class="g" x="655" y="100" width="240" height="105"/><text x="775" y="140" text-anchor="middle" class="h">GPUModelRunner</text><text x="775" y="172" text-anchor="middle" class="p">构造 workspace / runner</text>
+<rect class="n" x="955" y="100" width="280" height="105"/><text x="1095" y="140" text-anchor="middle" class="h">Worker.load_model()</text><text x="1095" y="172" text-anchor="middle" class="p">model_runner.load_model()</text>
+<path class="a" d="M295 152 H355"/><path class="a" d="M595 152 H655"/><path class="a" d="M895 152 H955"/>
+<rect class="y" x="955" y="300" width="280" height="105"/><text x="1095" y="340" text-anchor="middle" class="h">initialize_from_config()</text><text x="1095" y="372" text-anchor="middle" class="p">设备 KV Cache 落实</text>
+<rect class="y" x="655" y="300" width="240" height="105"/><text x="775" y="340" text-anchor="middle" class="h">compile_or_warm_up()</text><text x="775" y="372" text-anchor="middle" class="p">compile / kernel warmup</text>
+<rect class="g" x="355" y="300" width="240" height="105"/><text x="475" y="340" text-anchor="middle" class="h">execute_model()</text><text x="475" y="372" text-anchor="middle" class="p">SchedulerOutput</text>
+<rect class="n" x="55" y="300" width="240" height="105"/><text x="175" y="340" text-anchor="middle" class="h">ModelRunnerOutput</text><text x="175" y="372" text-anchor="middle" class="p">or PP intermediate</text>
+<path class="a" d="M1095 205 V300"/><path class="a" d="M955 352 H895"/><path class="a" d="M655 352 H595"/><path class="a" d="M355 352 H295"/>
+<text x="650" y="485" text-anchor="middle" class="s">启动阶段：Wrapper 创建 Worker → 设备初始化并构造 Runner → 加载权重 → 应用 EngineCore KV 配置 → Warmup。</text>
+<text x="650" y="520" text-anchor="middle" class="s">运行阶段：Executor 通过 Wrapper 调用 execute_model；Wrapper 先应用 multimodal cache，再委托 GPU Worker。</text>
+<text x="650" y="555" text-anchor="middle" class="s">本图表示生命周期顺序；PP rank 的通信和返回值分支见配套执行图。</text>
+</svg>

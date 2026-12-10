@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1350" height="650" viewBox="0 0 1350 650" role="img" aria-labelledby="t d">
+<title id="t">Distributed process group topology</title><desc id="d">Global WORLD process group is initialized first, then model-parallel TP, PP, PCP, DCP, DP and optional EP/EPLB groups are created from rank topology.</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#355c7d"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172b4d}.n{fill:#f4f7fb;stroke:#355c7d;stroke-width:2;rx:11}.g{fill:#eef8f3;stroke:#3b8064;stroke-width:2;rx:11}.y{fill:#fff7e8;stroke:#9b742b;stroke-width:2;rx:11}.a{stroke:#355c7d;stroke-width:2.5;fill:none;marker-end:url(#a)}.h{font-size:22px;font-weight:bold}.p{font-size:17px}.s{font-size:14px;fill:#43536b}</style></defs>
+<text x="675" y="40" text-anchor="middle" class="h">vLLM Distributed：WORLD 与 Model Parallel Groups 的两阶段建立</text>
+<rect class="n" x="455" y="90" width="440" height="85"/><text x="675" y="128" text-anchor="middle" class="h">init_distributed_environment()</text><text x="675" y="155" text-anchor="middle" class="p">torch.distributed + WORLD GroupCoordinator</text>
+<rect class="y" x="455" y="225" width="440" height="85"/><text x="675" y="263" text-anchor="middle" class="h">initialize_model_parallel()</text><text x="675" y="290" text-anchor="middle" class="p">按 ParallelConfig 划分 rank lists</text><path class="a" d="M675 175 V225"/>
+<rect class="g" x="45" y="390" width="180" height="100"/><text x="135" y="430" text-anchor="middle" class="h">TP Group</text><text x="135" y="460" text-anchor="middle" class="p">layer shards</text>
+<rect class="g" x="260" y="390" width="180" height="100"/><text x="350" y="430" text-anchor="middle" class="h">PP Group</text><text x="350" y="460" text-anchor="middle" class="p">pipeline stages</text>
+<rect class="g" x="475" y="390" width="180" height="100"/><text x="565" y="430" text-anchor="middle" class="h">PCP / DCP</text><text x="565" y="460" text-anchor="middle" class="p">context shards</text>
+<rect class="g" x="690" y="390" width="180" height="100"/><text x="780" y="430" text-anchor="middle" class="h">DP Group</text><text x="780" y="460" text-anchor="middle" class="p">replica coordination</text>
+<rect class="y" x="905" y="390" width="180" height="100"/><text x="995" y="430" text-anchor="middle" class="h">EP / EPLB</text><text x="995" y="460" text-anchor="middle" class="p">optional MoE groups</text>
+<rect class="n" x="1120" y="390" width="180" height="100"/><text x="1210" y="430" text-anchor="middle" class="h">ETP / others</text><text x="1210" y="460" text-anchor="middle" class="p">feature-specific</text>
+<path class="a" d="M675 310 V350 H135 V390"/><path class="a" d="M675 310 V350 H350 V390"/><path class="a" d="M675 310 V390 H565"/><path class="a" d="M675 310 V350 H780 V390"/><path class="a" d="M675 310 V350 H995 V390"/><path class="a" d="M675 310 V350 H1210 V390"/>
+<text x="675" y="555" text-anchor="middle" class="s">每个 GroupCoordinator 同时管理 device ProcessGroup 与 CPU/Gloo metadata group，并可创建平台 DeviceCommunicator。</text>
+<text x="675" y="590" text-anchor="middle" class="s">TP/PP/DP/PCP/DCP 是不同 rank 维度；某次模型配置可能只启用其中一部分。</text>
+</svg>

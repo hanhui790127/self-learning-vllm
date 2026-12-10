@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1450" height="700" viewBox="0 0 1450 700" role="img" aria-labelledby="t d">
+<title id="t">C++ stable ABI KV cache write path</title><desc id="d">FlashAttentionImpl calls fa_utils reshape_and_cache_flash, Python custom ops invokes torch.ops stable namespace, C++ schema and implementation registration bind to host wrapper, which dispatches typed CUDA kernel on current stream using slot mapping.</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#355c7d"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172b4d}.n{fill:#f4f7fb;stroke:#355c7d;stroke-width:2;rx:11}.g{fill:#eef8f3;stroke:#3b8064;stroke-width:2;rx:11}.y{fill:#fff7e8;stroke:#9b742b;stroke-width:2;rx:11}.a{stroke:#355c7d;stroke-width:2.5;fill:none;marker-end:url(#a)}.h{font-size:21px;font-weight:bold}.p{font-size:16px}.s{font-size:14px;fill:#43536b}</style></defs>
+<text x="725" y="40" text-anchor="middle" class="h">KV Cache 写入：AttentionImpl → Python wrapper → Stable ABI → CUDA kernel</text>
+<rect class="n" x="35" y="105" width="240" height="90"/><text x="155" y="142" text-anchor="middle" class="h">FlashAttentionImpl</text><text x="155" y="170" text-anchor="middle" class="p">do_kv_cache_update()</text>
+<rect class="n" x="325" y="105" width="240" height="90"/><text x="445" y="142" text-anchor="middle" class="h">fa_utils</text><text x="445" y="170" text-anchor="middle" class="p">reshape_and_cache_flash</text>
+<rect class="g" x="615" y="105" width="240" height="90"/><text x="735" y="142" text-anchor="middle" class="h">_custom_ops.py</text><text x="735" y="170" text-anchor="middle" class="p">torch.ops._C_cache_ops</text>
+<rect class="y" x="905" y="105" width="240" height="90"/><text x="1025" y="142" text-anchor="middle" class="h">torch_bindings.cpp</text><text x="1025" y="170" text-anchor="middle" class="p">schema + CUDA impl</text>
+<rect class="g" x="1195" y="105" width="220" height="90"/><text x="1305" y="142" text-anchor="middle" class="h">cache_kernels.cu</text><text x="1305" y="170" text-anchor="middle" class="p">host wrapper</text>
+<path class="a" d="M275 150 H325"/><path class="a" d="M565 150 H615"/><path class="a" d="M855 150 H905"/><path class="a" d="M1145 150 H1195"/>
+<rect class="n" x="905" y="330" width="240" height="90"/><text x="1025" y="367" text-anchor="middle" class="h">dtype / layout dispatch</text><text x="1025" y="395" text-anchor="middle" class="p">block / stride / scale</text>
+<rect class="y" x="1195" y="330" width="220" height="90"/><text x="1305" y="367" text-anchor="middle" class="h">CUDA launch</text><text x="1305" y="395" text-anchor="middle" class="p">grid = num_tokens</text>
+<path class="a" d="M1305 195 V330"/><path class="a" d="M1145 375 H1195"/>
+<rect class="g" x="905" y="515" width="240" height="100"/><text x="1025" y="552" text-anchor="middle" class="h">reshape_and_cache_flash_kernel</text><text x="1025" y="582" text-anchor="middle" class="p">or asymmetric variant</text>
+<rect class="n" x="1195" y="515" width="220" height="100"/><text x="1305" y="552" text-anchor="middle" class="h">KV Cache</text><text x="1305" y="582" text-anchor="middle" class="p">physical block / slot</text>
+<path class="a" d="M1305 420 V515"/><path class="a" d="M1145 565 H1195"/>
+<text x="480" y="330" text-anchor="middle" class="s">Stable ABI namespace:</text><text x="480" y="360" text-anchor="middle" class="s">_C_cache_ops::reshape_and_cache_flash</text><text x="480" y="390" text-anchor="middle" class="s">schema + implementation binding</text>
+<text x="480" y="500" text-anchor="middle" class="s">slot_mapping[token] → block_idx / block_offset</text><text x="480" y="530" text-anchor="middle" class="s">negative slot is skipped; padded K/V rows are not written</text>
+<text x="725" y="660" text-anchor="middle" class="s">C++ wrapper selects data type and layout; CUDA kernel performs per-token scatter into paged cache using current stream.</text>
+</svg>

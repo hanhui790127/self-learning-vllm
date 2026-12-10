@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="660" viewBox="0 0 1400 660" role="img" aria-labelledby="t d">
+<title id="t">KV Cache block lifecycle</title><desc id="d">A block moves from free queue to request ownership, may be cached by hash, touched by a prefix hit, copy-on-write on partial hit, released by refcount decrement and eventually evicted on reuse.</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#355c7d"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172b4d}.n{fill:#f4f7fb;stroke:#355c7d;stroke-width:2;rx:12}.g{fill:#eef8f3;stroke:#3b8064;stroke-width:2;rx:12}.y{fill:#fff7e8;stroke:#9b742b;stroke-width:2;rx:12}.a{stroke:#355c7d;stroke-width:2.5;fill:none;marker-end:url(#a)}.d{stroke:#7a6a9a;stroke-width:2;stroke-dasharray:7 6;fill:none;marker-end:url(#a)}.h{font-size:22px;font-weight:bold}.p{font-size:17px}.s{font-size:14px;fill:#43536b}</style></defs>
+<text x="700" y="40" text-anchor="middle" class="h">KVCacheBlock 生命周期：ref_cnt 与 prefix hash 的双重状态</text>
+<rect class="n" x="55" y="120" width="230" height="95"/><text x="170" y="158" text-anchor="middle" class="h">Free Queue</text><text x="170" y="188" text-anchor="middle" class="p">ref_cnt = 0</text>
+<rect class="g" x="365" y="120" width="230" height="95"/><text x="480" y="158" text-anchor="middle" class="h">get_new_blocks()</text><text x="480" y="188" text-anchor="middle" class="p">ref_cnt: 0 → 1</text>
+<rect class="n" x="675" y="120" width="230" height="95"/><text x="790" y="158" text-anchor="middle" class="h">Request Owns</text><text x="790" y="188" text-anchor="middle" class="p">req_to_blocks</text>
+<rect class="y" x="985" y="120" width="350" height="95"/><text x="1160" y="158" text-anchor="middle" class="h">cache_full_blocks()</text><text x="1160" y="188" text-anchor="middle" class="p">hash map entry; block remains owned</text>
+<path class="a" d="M285 167 H365"/><path class="a" d="M595 167 H675"/><path class="a" d="M905 167 H985"/>
+<rect class="g" x="985" y="330" width="350" height="95"/><text x="1160" y="368" text-anchor="middle" class="h">Prefix Hit → touch()</text><text x="1160" y="398" text-anchor="middle" class="p">remove from free queue; ref_cnt++</text>
+<rect class="y" x="675" y="330" width="230" height="95"/><text x="790" y="368" text-anchor="middle" class="h">Partial Hit</text><text x="790" y="398" text-anchor="middle" class="p">shared tail block</text>
+<rect class="g" x="365" y="330" width="230" height="95"/><text x="480" y="368" text-anchor="middle" class="h">Copy-on-Write</text><text x="480" y="398" text-anchor="middle" class="p">private tail + pending copy</text>
+<path class="a" d="M1160 215 V330"/><path class="a" d="M985 377 H905"/><path class="a" d="M675 377 H595"/>
+<rect class="n" x="365" y="520" width="230" height="90"/><text x="480" y="555" text-anchor="middle" class="h">free_blocks()</text><text x="480" y="584" text-anchor="middle" class="p">ref_cnt--</text>
+<rect class="n" x="675" y="520" width="230" height="90"/><text x="790" y="555" text-anchor="middle" class="h">ref_cnt == 0</text><text x="790" y="584" text-anchor="middle" class="p">back to free queue</text>
+<rect class="y" x="985" y="520" width="350" height="90"/><text x="1160" y="555" text-anchor="middle" class="h">Reuse / Eviction</text><text x="1160" y="584" text-anchor="middle" class="p">remove all hashes, reset metadata</text>
+<path class="a" d="M480 425 V520"/><path class="a" d="M595 565 H675"/><path class="a" d="M905 565 H985"/><path class="d" d="M1160 520 V470 H170 V215"/>
+<text x="700" y="645" text-anchor="middle" class="s">hash presence controls prefix reuse; ref_cnt controls physical lifetime. A cached block may be free/evictable at ref_cnt=0.</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720" role="img" aria-labelledby="t d">
+<title id="t">EngineCore I/O, preprocessing and execution boundaries</title><desc id="d">The EngineCoreProc input I/O thread decodes and preprocesses ADD messages before queueing them to the busy loop; execution results flow through output queue and output I/O thread to AsyncMPClient and AsyncLLM.</desc>
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#355c7d"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172b4d}.node{fill:#f4f7fb;stroke:#355c7d;stroke-width:2;rx:12}.thread{fill:#eef8f3;stroke:#3b8064;stroke-width:2;rx:14}.out{fill:#fff7e8;stroke:#9b742b;stroke-width:2;rx:12}.arrow{stroke:#355c7d;stroke-width:2.5;fill:none;marker-end:url(#arr)}.dash{stroke:#7a6a9a;stroke-width:2;stroke-dasharray:8 6;fill:none;marker-end:url(#arr)}.h{font-size:23px;font-weight:bold}.p{font-size:18px}.s{font-size:15px;fill:#43536b}</style></defs>
+<text x="700" y="42" text-anchor="middle" class="h">EngineCore：输入线程、主循环与输出线程的真实边界</text>
+<rect class="thread" x="35" y="95" width="395" height="470"/><text x="232" y="130" text-anchor="middle" class="h">EngineCoreProc Input I/O Thread</text>
+<rect class="node" x="75" y="165" width="315" height="70"/><text x="232" y="207" text-anchor="middle" class="p">ZMQ receive / decode ADD</text>
+<rect class="node" x="75" y="270" width="315" height="85"/><text x="232" y="305" text-anchor="middle" class="p">preprocess_add_request()</text><text x="232" y="333" text-anchor="middle" class="s">EngineCoreRequest → Request</text>
+<rect class="node" x="75" y="390" width="315" height="70"/><text x="232" y="432" text-anchor="middle" class="p">input_queue.put_nowait()</text>
+<path class="arrow" d="M232 235 V270"/><path class="arrow" d="M232 355 V390"/>
+<rect class="thread" x="500" y="95" width="395" height="470"/><text x="697" y="130" text-anchor="middle" class="h">EngineCore Busy Loop</text>
+<rect class="node" x="540" y="165" width="315" height="70"/><text x="697" y="207" text-anchor="middle" class="p">_process_input_queue()</text>
+<rect class="node" x="540" y="270" width="315" height="70"/><text x="697" y="312" text-anchor="middle" class="p">_handle_client_request(ADD)</text>
+<rect class="node" x="540" y="375" width="315" height="70"/><text x="697" y="417" text-anchor="middle" class="p">EngineCore.add_request()</text>
+<rect class="node" x="540" y="475" width="315" height="60"/><text x="697" y="512" text-anchor="middle" class="p">step() / step_with_batch_queue()</text>
+<path class="arrow" d="M390 425 H465 V200 H540"/><path class="arrow" d="M697 235 V270"/><path class="arrow" d="M697 340 V375"/><path class="arrow" d="M697 445 V475"/>
+<rect class="thread" x="965" y="95" width="400" height="470"/><text x="1165" y="130" text-anchor="middle" class="h">Output Path</text>
+<rect class="out" x="1005" y="165" width="320" height="70"/><text x="1165" y="207" text-anchor="middle" class="p">EngineCoreOutputs</text>
+<rect class="out" x="1005" y="270" width="320" height="70"/><text x="1165" y="312" text-anchor="middle" class="p">output_queue → output I/O thread</text>
+<rect class="out" x="1005" y="375" width="320" height="70"/><text x="1165" y="417" text-anchor="middle" class="p">ZMQ PUSH → AsyncMPClient</text>
+<rect class="out" x="1005" y="475" width="320" height="60"/><text x="1165" y="512" text-anchor="middle" class="p">AsyncLLM OutputProcessor</text>
+<path class="arrow" d="M855 505 H930 V200 H1005"/><path class="arrow" d="M1165 235 V270"/><path class="arrow" d="M1165 340 V375"/><path class="arrow" d="M1165 445 V475"/>
+<text x="700" y="625" text-anchor="middle" class="s">实线表示队列或消息交接；不同泳道代表不同线程/协程执行上下文，并非一条同步调用栈。</text>
+<text x="700" y="657" text-anchor="middle" class="s">关键边界：预处理完成 ≠ Scheduler 接纳；step 返回 ≠ API 已 yield；Future 完成 ≠ 所有输出阶段完成。</text>
+</svg>

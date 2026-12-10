@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="520" viewBox="0 0 1500 520">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#526579"/></marker></defs>
+<rect width="100%" height="100%" fill="#fbfcfe"/>
+<text x="48" y="58" font-family="Arial,sans-serif" font-size="30" font-weight="700" fill="#172b4d">专题深入分析三：Model、Attention Backend 与 CUDA Kernel 的完整执行链｜概念与实现关系</text>
+<text x="48" y="96" font-family="Arial,sans-serif" font-size="17" fill="#526579">从背景问题到 vLLM V1 实际运行链路</text>
+<rect x="35" y="150" width="1430" height="78" rx="12" fill="#edf4ff" stroke="#c7d2df"/>
+<text x="55" y="179" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b4d">背景问题</text>
+<rect x="250.0" y="162" width="230.0" height="52" rx="8" fill="#fff" stroke="#8295aa"/>
+<text x="365.0" y="193" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#243b53">传统瓶颈</text>
+<path d="M482.0 188 L494.0 188" stroke="#526579" stroke-width="2" marker-end="url(#a)"/>
+<rect x="498.0" y="162" width="230.0" height="52" rx="8" fill="#fff" stroke="#8295aa"/>
+<text x="613.0" y="193" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#243b53">设计目标</text>
+<rect x="35" y="250" width="1430" height="78" rx="12" fill="#eef8f1" stroke="#c7d2df"/>
+<text x="55" y="279" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b4d">运行时</text>
+<rect x="250.0" y="262" width="230.0" height="52" rx="8" fill="#fff" stroke="#8295aa"/>
+<text x="365.0" y="293" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#243b53">关键对象</text>
+<path d="M482.0 288 L494.0 288" stroke="#526579" stroke-width="2" marker-end="url(#a)"/>
+<rect x="498.0" y="262" width="230.0" height="52" rx="8" fill="#fff" stroke="#8295aa"/>
+<text x="613.0" y="293" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#243b53">核心算法</text>
+<path d="M730.0 288 L742.0 288" stroke="#526579" stroke-width="2" marker-end="url(#a)"/>
+<rect x="746.0" y="262" width="230.0" height="52" rx="8" fill="#fff" stroke="#8295aa"/>
+<text x="861.0" y="293" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#243b53">资源/执行</text>
+<rect x="35" y="350" width="1430" height="78" rx="12" fill="#fff5e8" stroke="#c7d2df"/>
+<text x="55" y="379" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b4d">结果</text>
+<rect x="250.0" y="362" width="230.0" height="52" rx="8" fill="#fff" stroke="#8295aa"/>
+<text x="365.0" y="393" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#243b53">性能收益</text>
+<path d="M482.0 388 L494.0 388" stroke="#526579" stroke-width="2" marker-end="url(#a)"/>
+<rect x="498.0" y="362" width="230.0" height="52" rx="8" fill="#fff" stroke="#8295aa"/>
+<text x="613.0" y="393" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#243b53">复杂度/边界</text>
+</svg>

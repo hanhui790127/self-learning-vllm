@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="680" viewBox="0 0 1400 680" role="img" aria-labelledby="t d">
+<title id="t">Model Runner data preparation</title><desc id="d">SchedulerOutput updates request state and block tables, gathers batch state, creates InputBatch, prepares block tables and slot mappings, then builds attention metadata and model inputs.</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#355c7d"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172b4d}.n{fill:#f4f7fb;stroke:#355c7d;stroke-width:2;rx:11}.g{fill:#eef8f3;stroke:#3b8064;stroke-width:2;rx:11}.y{fill:#fff7e8;stroke:#9b742b;stroke-width:2;rx:11}.a{stroke:#355c7d;stroke-width:2.5;fill:none;marker-end:url(#a)}.h{font-size:21px;font-weight:bold}.p{font-size:17px}.s{font-size:14px;fill:#43536b}</style></defs>
+<text x="700" y="40" text-anchor="middle" class="h">GPUModelRunner：SchedulerOutput → InputBatch → Attention Metadata</text>
+<rect class="n" x="45" y="105" width="250" height="80"/><text x="170" y="139" text-anchor="middle" class="h">SchedulerOutput</text><text x="170" y="165" text-anchor="middle" class="p">new / cached / finished reqs</text>
+<rect class="y" x="365" y="85" width="290" height="120"/><text x="510" y="122" text-anchor="middle" class="h">状态同步阶段</text><text x="510" y="151" text-anchor="middle" class="p">finish / free / add / update</text><text x="510" y="179" text-anchor="middle" class="s">RequestState · ModelState · BlockTables</text>
+<rect class="n" x="725" y="105" width="250" height="80"/><text x="850" y="139" text-anchor="middle" class="h">gather_batch_req_state()</text><text x="850" y="165" text-anchor="middle" class="p">req order / idx mapping</text>
+<rect class="g" x="1045" y="105" width="300" height="80"/><text x="1195" y="139" text-anchor="middle" class="h">prepare_inputs()</text><text x="1195" y="165" text-anchor="middle" class="p">InputBatch + GPU buffers</text>
+<path class="a" d="M295 145 H365"/><path class="a" d="M655 145 H725"/><path class="a" d="M975 145 H1045"/>
+<rect class="n" x="1045" y="290" width="300" height="90"/><text x="1195" y="327" text-anchor="middle" class="h">prepare_attn()</text><text x="1195" y="355" text-anchor="middle" class="p">BlockTables + Slot Mapping</text>
+<rect class="y" x="725" y="290" width="250" height="90"/><text x="850" y="327" text-anchor="middle" class="h">model_state.prepare_attn()</text><text x="850" y="355" text-anchor="middle" class="p">Attention Metadata</text>
+<rect class="g" x="365" y="290" width="290" height="90"/><text x="510" y="327" text-anchor="middle" class="h">model_inputs</text><text x="510" y="355" text-anchor="middle" class="p">input_ids / positions / embeds</text>
+<path class="a" d="M1195 185 V290"/><path class="a" d="M1045 335 H975"/><path class="a" d="M725 335 H655"/>
+<rect class="n" x="365" y="475" width="610" height="100"/><text x="670" y="515" text-anchor="middle" class="h">Forward Context</text><text x="670" y="545" text-anchor="middle" class="p">attn_metadata · slot_mapping · graph mode · DP / uBatch metadata</text>
+<path class="a" d="M510 380 V475"/><path class="a" d="M850 380 V430 H670 V475"/>
+<text x="700" y="625" text-anchor="middle" class="s">Request ID 语义在 batch state 中映射为 slot index；逻辑 KV block 经 BlockTables 映射为本轮 token 的物理 slot。</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1350" height="650" viewBox="0 0 1350 650" role="img" aria-labelledby="t d">
+<title id="t">Distributed collective and P2P paths</title><desc id="d">TP collective wrappers resolve TP GroupCoordinator and dispatch via custom op or device communicator. PP point-to-point tensor dictionaries split metadata and tensor payload, send asynchronously with retained buffers, and receiver reconstructs tensors.</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#355c7d"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172b4d}.n{fill:#f4f7fb;stroke:#355c7d;stroke-width:2;rx:11}.g{fill:#eef8f3;stroke:#3b8064;stroke-width:2;rx:11}.y{fill:#fff7e8;stroke:#9b742b;stroke-width:2;rx:11}.a{stroke:#355c7d;stroke-width:2.5;fill:none;marker-end:url(#a)}.h{font-size:21px;font-weight:bold}.p{font-size:16px}.s{font-size:14px;fill:#43536b}</style></defs>
+<text x="675" y="40" text-anchor="middle" class="h">Collective 与 P2P：不同通信合同</text>
+<rect class="n" x="45" y="100" width="270" height="90"/><text x="180" y="137" text-anchor="middle" class="h">TP Layer Wrapper</text><text x="180" y="165" text-anchor="middle" class="p">tensor_model_parallel_all_reduce</text>
+<rect class="g" x="375" y="100" width="270" height="90"/><text x="510" y="137" text-anchor="middle" class="h">get_tp_group()</text><text x="510" y="165" text-anchor="middle" class="p">GroupCoordinator.all_reduce()</text>
+<rect class="y" x="705" y="100" width="270" height="90"/><text x="840" y="137" text-anchor="middle" class="h">Custom Op / DeviceComm</text><text x="840" y="165" text-anchor="middle" class="p">all_reduce / all_gather / RS</text>
+<path class="a" d="M315 145 H375"/><path class="a" d="M645 145 H705"/>
+<rect class="n" x="45" y="330" width="270" height="90"/><text x="180" y="367" text-anchor="middle" class="h">PP Sender</text><text x="180" y="395" text-anchor="middle" class="p">isend_tensor_dict()</text>
+<rect class="y" x="375" y="330" width="270" height="90"/><text x="510" y="367" text-anchor="middle" class="h">Metadata + Payload</text><text x="510" y="395" text-anchor="middle" class="p">CPU/Gloo meta · device tensor</text>
+<rect class="g" x="705" y="330" width="270" height="90"/><text x="840" y="367" text-anchor="middle" class="h">Retained Handles</text><text x="840" y="395" text-anchor="middle" class="p">source tensor lifetime / FIFO</text>
+<rect class="n" x="1035" y="330" width="270" height="90"/><text x="1170" y="367" text-anchor="middle" class="h">PP Receiver</text><text x="1170" y="395" text-anchor="middle" class="p">irecv → rebuild → wait</text>
+<path class="a" d="M315 375 H375"/><path class="a" d="M645 375 H705"/><path class="a" d="M975 375 H1035"/>
+<text x="675" y="505" text-anchor="middle" class="s">TP：同一层的张量分片协同；PP：相邻 stage 的 hidden/intermediate tensors 传递。</text>
+<text x="675" y="540" text-anchor="middle" class="s">异步发送必须保活 source tensors 与 metadata buffer，完成后才能安全回收。</text>
+<text x="675" y="575" text-anchor="middle" class="s">GroupCoordinator 负责通用 transport；具体 Worker 可选自定义 PP transport 或 device communicator。</text>
+</svg>

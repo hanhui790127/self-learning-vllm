@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="620" viewBox="0 0 1400 620" role="img" aria-labelledby="t d">
+<title id="t">Model Runner two-phase execute and sample path</title><desc id="d">execute_model prepares states, inputs, attention and forward, stores ExecuteModelState; sample_tokens consumes that state and returns outputs, with separate pipeline parallel branches.</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#355c7d"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172b4d}.n{fill:#f4f7fb;stroke:#355c7d;stroke-width:2;rx:11}.g{fill:#eef8f3;stroke:#3b8064;stroke-width:2;rx:11}.y{fill:#fff7e8;stroke:#9b742b;stroke-width:2;rx:11}.a{stroke:#355c7d;stroke-width:2.5;fill:none;marker-end:url(#a)}.h{font-size:22px;font-weight:bold}.p{font-size:17px}.s{font-size:14px;fill:#43536b}</style></defs>
+<text x="700" y="40" text-anchor="middle" class="h">GPUModelRunner：execute_model() 与 sample_tokens() 两阶段契约</text>
+<rect class="n" x="55" y="105" width="250" height="90"/><text x="180" y="142" text-anchor="middle" class="h">SchedulerOutput</text><text x="180" y="171" text-anchor="middle" class="p">本轮请求与 token 预算</text>
+<rect class="g" x="365" y="105" width="300" height="90"/><text x="515" y="142" text-anchor="middle" class="h">execute_model()</text><text x="515" y="171" text-anchor="middle" class="p">状态更新 → input/attn → forward</text>
+<rect class="y" x="725" y="105" width="280" height="90"/><text x="865" y="142" text-anchor="middle" class="h">ExecuteModelState</text><text x="865" y="171" text-anchor="middle" class="p">保存 hidden / metadata / batch</text>
+<rect class="n" x="1065" y="105" width="280" height="90"/><text x="1205" y="142" text-anchor="middle" class="h">sample_tokens()</text><text x="1205" y="171" text-anchor="middle" class="p">消费并清空 ExecuteModelState</text>
+<path class="a" d="M305 150 H365"/><path class="a" d="M665 150 H725"/><path class="a" d="M1005 150 H1065"/>
+<rect class="g" x="365" y="315" width="300" height="95"/><text x="515" y="352" text-anchor="middle" class="h">最后 PP rank</text><text x="515" y="382" text-anchor="middle" class="p">logits / grammar / sampler</text>
+<rect class="y" x="725" y="315" width="280" height="95"/><text x="865" y="352" text-anchor="middle" class="h">AsyncOutput</text><text x="865" y="382" text-anchor="middle" class="p">D2H copy overlap / draft proposal</text>
+<rect class="n" x="1065" y="315" width="280" height="95"/><text x="1205" y="352" text-anchor="middle" class="h">ModelRunnerOutput</text><text x="1205" y="382" text-anchor="middle" class="p">sampled tokens / logprobs / stats</text>
+<path class="a" d="M1205 195 V260 H515 V315"/><path class="a" d="M665 362 H725"/><path class="a" d="M1005 362 H1065"/>
+<rect class="n" x="55" y="315" width="250" height="95"/><text x="180" y="352" text-anchor="middle" class="h">非最后 PP rank</text><text x="180" y="382" text-anchor="middle" class="p">receive sampled tokens</text>
+<path class="a" d="M1205 195 V240 H180 V315"/>
+<text x="700" y="485" text-anchor="middle" class="s">非最后 PP rank：execute_model 返回 IntermediateTensors；sample_tokens 接收最后 rank 广播结果并更新本地状态。</text>
+<text x="700" y="515" text-anchor="middle" class="s">最后 PP rank：execute_model 保存 hidden states 并返回 None；sample_tokens 执行采样并构造输出。</text>
+<text x="700" y="560" text-anchor="middle" class="s">因此“模型 forward 完成”和“token 采样/输出完成”是两个不同阶段。</text>
+</svg>

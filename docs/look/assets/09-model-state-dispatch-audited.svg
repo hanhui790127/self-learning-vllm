@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="t d">
+<title id="t">ModelState dispatch</title><desc id="d">After model loading, init_model_state resolves a ModelState implementation using custom model hook, cross attention, encoder-only attention, hybrid/attention-free, or default.</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 Z" fill="#355c7d"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172b4d}.n{fill:#f4f7fb;stroke:#355c7d;stroke-width:2;rx:11}.g{fill:#eef8f3;stroke:#3b8064;stroke-width:2;rx:11}.y{fill:#fff7e8;stroke:#9b742b;stroke-width:2;rx:11}.a{stroke:#355c7d;stroke-width:2.3;fill:none;marker-end:url(#a)}.h{font-size:22px;font-weight:bold}.p{font-size:17px}.s{font-size:14px;fill:#43536b}</style></defs>
+<text x="600" y="40" text-anchor="middle" class="h">ModelState 类型选择：模型加载后按结构与能力分派</text>
+<rect class="n" x="420" y="85" width="360" height="75"/><text x="600" y="130" text-anchor="middle" class="h">init_model_state(config, model, cache, device)</text>
+<rect class="y" x="420" y="205" width="360" height="75"/><text x="600" y="250" text-anchor="middle" class="h">resolve_model_state_cls()</text><path class="a" d="M600 160 V205"/>
+<rect class="n" x="35" y="355" width="205" height="100"/><text x="137" y="392" text-anchor="middle" class="h">Custom ModelState</text><text x="137" y="422" text-anchor="middle" class="p">model hook</text>
+<rect class="n" x="275" y="355" width="205" height="100"/><text x="377" y="392" text-anchor="middle" class="h">EncoderDecoder</text><text x="377" y="422" text-anchor="middle" class="p">CrossAttention</text>
+<rect class="n" x="515" y="355" width="205" height="100"/><text x="617" y="392" text-anchor="middle" class="h">EncoderOnly</text><text x="617" y="422" text-anchor="middle" class="p">non-causal attention</text>
+<rect class="g" x="755" y="355" width="205" height="100"/><text x="857" y="392" text-anchor="middle" class="h">MambaHybrid</text><text x="857" y="422" text-anchor="middle" class="p">hybrid / attention-free</text>
+<rect class="g" x="995" y="355" width="170" height="100"/><text x="1080" y="392" text-anchor="middle" class="h">Default</text><text x="1080" y="422" text-anchor="middle" class="p">fallback</text>
+<path class="a" d="M600 280 V315 H137 V355"/><path class="a" d="M600 280 V315 H377 V355"/><path class="a" d="M600 280 V315 H617 V355"/><path class="a" d="M600 280 V315 H857 V355"/><path class="a" d="M600 280 V315 H1080 V355"/>
+<text x="600" y="510" text-anchor="middle" class="s">选择顺序：model.get_model_state_cls() → CrossAttention → ENCODER_ONLY → hybrid / attention_free → Default。</text>
+<text x="600" y="545" text-anchor="middle" class="s">enable_prompt_embeds 在实例化前校验 supports_prompt_embeds；不支持时显式报错，不静默忽略。</text>
+</svg>

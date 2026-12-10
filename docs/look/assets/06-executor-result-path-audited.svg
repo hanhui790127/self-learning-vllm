@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="t d">
+<title id="t">Executor result path comparison</title><desc id="d">Comparison of UniProcExecutor and MultiprocExecutor response and Future behavior.</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#355c7d"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172b4d}.box{fill:#f4f7fb;stroke:#355c7d;stroke-width:2;rx:10}.green{fill:#eef8f3;stroke:#3b8064;stroke-width:2;rx:10}.line{stroke:#355c7d;stroke-width:2.5;fill:none;marker-end:url(#a)}.h{font-size:23px;font-weight:bold}.p{font-size:18px}.s{font-size:15px;fill:#43536b}</style></defs>
+<text x="600" y="42" text-anchor="middle" class="h">执行器返回路径：同步值与异步 Future</text>
+<text x="300" y="100" text-anchor="middle" class="h">UniProcExecutor</text>
+<rect class="box" x="65" y="130" width="470" height="80"/><text x="300" y="178" text-anchor="middle" class="p">run_method(WorkerWrapperBase, method, args, kwargs)</text>
+<path class="line" d="M300 210 V250"/><rect class="green" x="65" y="250" width="470" height="90"/><text x="300" y="285" text-anchor="middle" class="p">同步：AsyncModelRunnerOutput.get_output()</text><text x="300" y="315" text-anchor="middle" class="p">非阻塞：AsyncOutputFuture / 已完成 Future</text>
+<text x="900" y="100" text-anchor="middle" class="h">MultiprocExecutor</text>
+<rect class="box" x="665" y="130" width="470" height="80"/><text x="900" y="178" text-anchor="middle" class="p">广播队列 enqueue(method, args, kwargs, output_rank)</text>
+<path class="line" d="M900 210 V250"/><rect class="box" x="665" y="250" width="470" height="80"/><text x="900" y="298" text-anchor="middle" class="p">Worker processes → Response Message Queues</text>
+<path class="line" d="M900 330 V370"/><rect class="green" x="665" y="370" width="470" height="90"/><text x="900" y="405" text-anchor="middle" class="p">FutureWrapper：有序 poll / result</text><text x="900" y="435" text-anchor="middle" class="p">目标 rank 结果 + KV/EC output aggregation</text>
+<text x="600" y="515" text-anchor="middle" class="s">两类 Executor 对外遵循相同 Executor 合同；内部进程、队列、聚合和 Future 机制不同。</text>
+</svg>

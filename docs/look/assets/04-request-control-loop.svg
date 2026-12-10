@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+<title id="title">vLLM 请求控制闭环</title><desc id="desc">请求登记、调度决策、执行派发、模型执行、状态更新和输出交付形成持续循环，直到完成或取消。</desc>
+<defs><marker id="ar" markerWidth="12" markerHeight="12" refX="9" refY="4" orient="auto"><path d="M0 0 L0 8 L10 4z" fill="#526579"/></marker><style>.bg{fill:#f8fafc}.n{fill:#fff;stroke:#7990a6;stroke-width:2;rx:14}.t{font:700 18px sans-serif;fill:#17324d}.s{font:14px sans-serif;fill:#506579}.a{stroke:#526579;stroke-width:2.6;fill:none;marker-end:url(#ar)}.loop{stroke:#a65d2a;stroke-width:2.8;fill:none;stroke-dasharray:9 6;marker-end:url(#ar)}</style></defs>
+<rect class="bg" width="1200" height="650"/><text x="600" y="48" text-anchor="middle" style="font:700 28px sans-serif;fill:#17324d">请求控制闭环：持续推进直到终态</text>
+<rect x="430" y="100" width="340" height="72" class="n"/><text x="600" y="130" text-anchor="middle" class="t">请求登记</text><text x="600" y="152" text-anchor="middle" class="s">AsyncLLM / EngineCore</text>
+<rect x="790" y="260" width="300" height="72" class="n"/><text x="940" y="290" text-anchor="middle" class="t">调度决策</text><text x="940" y="312" text-anchor="middle" class="s">Scheduler + KV 资源协作</text>
+<rect x="430" y="430" width="340" height="72" class="n"/><text x="600" y="460" text-anchor="middle" class="t">执行与状态更新</text><text x="600" y="482" text-anchor="middle" class="s">Executor / Worker / EngineCore</text>
+<rect x="110" y="260" width="300" height="72" class="n"/><text x="260" y="290" text-anchor="middle" class="t">输出交付</text><text x="260" y="312" text-anchor="middle" class="s">Output Processor / Serving</text>
+<path d="M770 136 H940 V260" class="a"/><path d="M940 332 V390 H770 V430" class="a"/><path d="M430 466 H260 V332" class="a"/><path d="M260 260 V205 H600 V172" class="a"/>
+<path d="M600 502 V560 H1120 V296 H1090" class="loop"/><text x="850" y="590" class="s">仍有未完成请求：进入下一轮 Engine Step</text>
+<text x="600" y="635" text-anchor="middle" class="s">终止条件：请求完成 / 被取消 / 发生不可恢复错误；随后按所有权规则清理输出状态和缓存资源。</text>
+</svg>

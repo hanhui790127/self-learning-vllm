@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="680" viewBox="0 0 1100 680">
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#526174"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172033}.h{font-size:25px;font-weight:700}.sub{font-size:14px;fill:#526174}.bh{font-size:18px;font-weight:700}.bt{font-size:14px;fill:#344054}.al{font-size:13px;fill:#526174}</style></defs>
+<rect width="100%" height="100%" rx="18" fill="#fff"/><text x="40" y="48" class="h">InputProcessor：Engine 请求规范化阶段</text><text x="40" y="76" class="sub">输入表示已经形成；InputProcessor 继续完成请求级校验、参数关联和 EngineCoreRequest 构造。</text>
+<path d="M320 230.0 L390 230.0" stroke="#526174" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+<text x="363.0" y="222.0" class="al">validate</text>
+<path d="M520.0 290 L580.0 450" stroke="#526174" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+<text x="558.0" y="362.0" class="al">validated input</text>
+<path d="M850.0 290 L580.0 450" stroke="#526174" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+<text x="723.0" y="362.0" class="al">attach metadata</text>
+<rect x="60" y="170" width="260" height="120" rx="14" fill="#EAF2FF" stroke="#9AA8B8" stroke-width="1.4"/>
+<text x="78" y="200" class="bh">Inputs</text>
+<text x="78" y="226" class="bt">EngineInput / Prompt</text>
+<text x="78" y="247" class="bt">Sampling or Pooling Params</text>
+<rect x="390" y="170" width="260" height="120" rx="14" fill="#FFF1E4" stroke="#9AA8B8" stroke-width="1.4"/>
+<text x="408" y="200" class="bh">Input Validation</text>
+<text x="408" y="226" class="bt">模型输入约束</text>
+<text x="408" y="247" class="bt">长度 / 类型 / 任务能力</text>
+<rect x="720" y="170" width="260" height="120" rx="14" fill="#F2ECFF" stroke="#9AA8B8" stroke-width="1.4"/>
+<text x="738" y="200" class="bh">Request Metadata</text>
+<text x="738" y="226" class="bt">request id / arrival time</text>
+<text x="738" y="247" class="bt">LoRA / priority / trace / DP</text>
+<rect x="420" y="450" width="320" height="130" rx="14" fill="#E8F6EF" stroke="#9AA8B8" stroke-width="1.4"/>
+<text x="438" y="480" class="bh">EngineCoreRequest</text>
+<text x="438" y="506" class="bt">输入 + 参数 + 请求上下文</text>
+<text x="438" y="527" class="bt">Engine Core 的请求契约</text>
+</svg>
