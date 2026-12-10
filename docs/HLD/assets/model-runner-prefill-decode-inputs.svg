@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="850" viewBox="0 0 1500 850">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#526579"/></marker><style>.t{font:bold 25px sans-serif;fill:#172b3a}.h{font:bold 17px sans-serif;fill:#172b3a}.p{font:14px sans-serif;fill:#243746}.s{font:12px sans-serif;fill:#526579}.b{fill:#eef4f8;stroke:#55748c;stroke-width:2;rx:12}.g{fill:#edf6ef;stroke:#538365;stroke-width:2;rx:12}.y{fill:#fff6e6;stroke:#b88735;stroke-width:2;rx:12}.l{stroke:#526579;stroke-width:2.2;fill:none;marker-end:url(#a)}</style></defs>
+<rect width="1500" height="850" fill="white"/><text x="750" y="45" text-anchor="middle" class="t">Prefill / Decode 在 Model Runner 中的输入组织差异</text>
+<rect x="80" y="120" width="600" height="100" class="b"/><text x="380" y="160" text-anchor="middle" class="h">Prefill Request</text><text x="380" y="190" text-anchor="middle" class="p">本轮可能包含多个 prompt token / chunk</text>
+<rect x="820" y="120" width="600" height="100" class="g"/><text x="1120" y="160" text-anchor="middle" class="h">Decode Request</text><text x="1120" y="190" text-anchor="middle" class="p">通常处理上轮采样 token 与少量 draft token</text>
+<path d="M380 220 V300" class="l"/><path d="M1120 220 V300" class="l"/>
+<rect x="80" y="300" width="600" height="130" class="y"/><text x="380" y="342" text-anchor="middle" class="h">prepare_prefill_inputs()</text><text x="380" y="375" text-anchor="middle" class="p">从 token history 取当前 chunk</text><text x="380" y="403" text-anchor="middle" class="s">构造 query_start_loc / positions / seq_lens</text>
+<rect x="820" y="300" width="600" height="130" class="y"/><text x="1120" y="342" text-anchor="middle" class="h">combine_sampled_and_draft_tokens()</text><text x="1120" y="375" text-anchor="middle" class="p">组合 last sampled token 与 draft tokens</text><text x="1120" y="403" text-anchor="middle" class="s">计算 logits row mapping / indices</text>
+<path d="M380 430 V510 H750 V560" class="l"/><path d="M1120 430 V510 H750 V560" class="l"/>
+<rect x="450" y="560" width="600" height="120" class="b"/><text x="750" y="600" text-anchor="middle" class="h">InputBatch</text><text x="750" y="632" text-anchor="middle" class="p">req mapping · input IDs · positions · seq lens · logits indices</text><text x="750" y="657" text-anchor="middle" class="s">一个统一执行结构承载不同请求类型</text>
+<text x="750" y="745" text-anchor="middle" class="p">Attention metadata 与 block table / slot mapping 继续由统一的 prepare_attn 路径构建。</text>
+<text x="750" y="780" text-anchor="middle" class="s">Prefill / Decode 是输入工作形态，不是两套互不相关的 Model Runner。</text>
+</svg>

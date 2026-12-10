@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#526579"/></marker><style>
+.t{font: bold 24px sans-serif;fill:#172b3a}.h{font:bold 18px sans-serif;fill:#172b3a}.p{font:15px sans-serif;fill:#243746}.s{font:13px sans-serif;fill:#526579}.b{fill:#eef4f8;stroke:#55748c;stroke-width:2;rx:14}.g{fill:#edf6ef;stroke:#538365;stroke-width:2;rx:14}.y{fill:#fff6e6;stroke:#b88735;stroke-width:2;rx:14}.l{stroke:#526579;stroke-width:2.5;fill:none;marker-end:url(#a)}
+</style></defs>
+<rect width="1500" height="900" fill="#fff"/>
+<text x="750" y="45" text-anchor="middle" class="t">vLLM V1 Scheduler：上下游结构与职责边界</text>
+<rect x="520" y="80" width="460" height="90" class="b"/><text x="750" y="115" text-anchor="middle" class="h">EngineCore</text><text x="750" y="143" text-anchor="middle" class="p">请求生命周期编排 · 每轮调用 schedule()</text>
+<path d="M750 170 V220" class="l"/>
+<rect x="400" y="220" width="700" height="115" class="g"/><text x="750" y="258" text-anchor="middle" class="h">Scheduler</text><text x="750" y="288" text-anchor="middle" class="p">running / waiting 队列 · Token Budget · 准入/抢占 · 每轮工作集</text><text x="750" y="313" text-anchor="middle" class="s">schedule() → SchedulerOutput；update_from_output() ← ModelRunnerOutput</text>
+<path d="M500 335 V395" class="l"/><path d="M1000 335 V395" class="l"/>
+<rect x="230" y="395" width="430" height="110" class="y"/><text x="445" y="433" text-anchor="middle" class="h">KVCacheManager</text><text x="445" y="463" text-anchor="middle" class="p">allocate_slots() · prefix hit · block ownership</text><text x="445" y="486" text-anchor="middle" class="s">负责块资源操作；调度策略仍由 Scheduler 决定</text>
+<rect x="840" y="395" width="430" height="110" class="b"/><text x="1055" y="433" text-anchor="middle" class="h">SchedulerOutput</text><text x="1055" y="463" text-anchor="middle" class="p">new/cached requests · token counts · metadata</text><text x="1055" y="486" text-anchor="middle" class="s">本轮要执行什么的结构化合同</text>
+<path d="M445 505 V565" class="l"/><path d="M1055 505 V565" class="l"/>
+<rect x="230" y="565" width="430" height="105" class="b"/><text x="445" y="605" text-anchor="middle" class="h">KV Blocks / Prefix Cache</text><text x="445" y="635" text-anchor="middle" class="p">物理缓存块、引用与复用状态</text>
+<rect x="840" y="565" width="430" height="105" class="g"/><text x="1055" y="605" text-anchor="middle" class="h">Model Executor / Workers</text><text x="1055" y="635" text-anchor="middle" class="p">按输出合同执行模型计算</text>
+<path d="M1055 670 V725 H750 V775" class="l"/>
+<rect x="520" y="775" width="460" height="85" class="y"/><text x="750" y="810" text-anchor="middle" class="h">ModelRunnerOutput</text><text x="750" y="838" text-anchor="middle" class="p">采样 Token / 运行结果 / KV Connector 结果</text>
+<path d="M520 817 H110 V278 H400" class="l"/><text x="120" y="250" class="s">反馈到下一轮</text>
+<text x="750" y="890" text-anchor="middle" class="s">注意：Scheduler 不执行 Attention/GPU Kernel；它构造执行计划并维护请求调度状态。</text>
+</svg>

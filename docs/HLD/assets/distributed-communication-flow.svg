@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="850" viewBox="0 0 1500 850">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#526579"/></marker><style>.t{font:bold 25px sans-serif;fill:#172b3a}.h{font:bold 17px sans-serif;fill:#172b3a}.p{font:14px sans-serif;fill:#243746}.s{font:12px sans-serif;fill:#526579}.b{fill:#eef4f8;stroke:#55748c;stroke-width:2;rx:12}.g{fill:#edf6ef;stroke:#538365;stroke-width:2;rx:12}.y{fill:#fff6e6;stroke:#b88735;stroke-width:2;rx:12}.l{stroke:#526579;stroke-width:2.2;fill:none;marker-end:url(#a)}</style></defs>
+<rect width="1500" height="850" fill="white"/><text x="750" y="45" text-anchor="middle" class="t">TP / PP 通信数据流示意</text>
+<rect x="80" y="130" width="360" height="120" class="b"/><text x="260" y="170" text-anchor="middle" class="h">TP Rank 0</text><text x="260" y="205" text-anchor="middle" class="p">本地矩阵分片</text>
+<rect x="570" y="130" width="360" height="120" class="b"/><text x="750" y="170" text-anchor="middle" class="h">TP Rank 1</text><text x="750" y="205" text-anchor="middle" class="p">本地矩阵分片</text>
+<rect x="1060" y="130" width="360" height="120" class="b"/><text x="1240" y="170" text-anchor="middle" class="h">TP Rank N</text><text x="1240" y="205" text-anchor="middle" class="p">本地矩阵分片</text>
+<path d="M260 250 V340 H750 M750 250 V340 M1240 250 V340 H750" class="l"/>
+<rect x="450" y="340" width="600" height="105" class="g"/><text x="750" y="380" text-anchor="middle" class="h">TP Collective</text><text x="750" y="410" text-anchor="middle" class="p">AllReduce / AllGather / ReduceScatter</text>
+<path d="M750 445 V520" class="l"/>
+<rect x="80" y="520" width="600" height="120" class="y"/><text x="380" y="560" text-anchor="middle" class="h">PP Stage 0</text><text x="380" y="595" text-anchor="middle" class="p">前半模型层 → IntermediateTensors</text>
+<rect x="820" y="520" width="600" height="120" class="y"/><text x="1120" y="560" text-anchor="middle" class="h">PP Stage 1</text><text x="1120" y="595" text-anchor="middle" class="p">接收激活 → 后半模型层</text>
+<path d="M680 580 H820" class="l"/>
+<text x="750" y="720" text-anchor="middle" class="p">TP 通信发生在同一模型层的 rank 之间；PP 通信发生在相邻 stage 之间。</text>
+<text x="750" y="760" text-anchor="middle" class="s">DP 是另一个维度：不同副本之间通常分配不同请求 / batch，不等于上图中的层内通信。</text>
+</svg>

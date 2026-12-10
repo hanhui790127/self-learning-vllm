@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="850" viewBox="0 0 1500 850">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#526579"/></marker><style>.t{font:bold 25px sans-serif;fill:#172b3a}.h{font:bold 17px sans-serif;fill:#172b3a}.p{font:14px sans-serif;fill:#243746}.s{font:12px sans-serif;fill:#526579}.b{fill:#eef4f8;stroke:#55748c;stroke-width:2;rx:12}.g{fill:#edf6ef;stroke:#538365;stroke-width:2;rx:12}.y{fill:#fff6e6;stroke:#b88735;stroke-width:2;rx:12}.l{stroke:#526579;stroke-width:2.2;fill:none;marker-end:url(#a)}</style></defs>
+<rect width="1500" height="850" fill="white"/><text x="750" y="45" text-anchor="middle" class="t">多 Worker Rank：相同调度计划，不同本地执行职责</text>
+<rect x="500" y="85" width="500" height="85" class="b"/><text x="750" y="120" text-anchor="middle" class="h">Executor 广播 SchedulerOutput</text><text x="750" y="147" text-anchor="middle" class="p">同一轮工作计划分发到参与 rank</text>
+<path d="M750 170 V230 H250 V285 M750 230 V285 M750 230 H1250 V285" class="l"/>
+<rect x="80" y="285" width="340" height="120" class="g"/><text x="250" y="325" text-anchor="middle" class="h">Rank 0 / Worker</text><text x="250" y="355" text-anchor="middle" class="p">本地模型分片 / KV cache</text><text x="250" y="380" text-anchor="middle" class="s">driver / 结果收集角色可由配置决定</text>
+<rect x="580" y="285" width="340" height="120" class="g"/><text x="750" y="325" text-anchor="middle" class="h">Rank 1 / Worker</text><text x="750" y="355" text-anchor="middle" class="p">本地模型分片 / KV cache</text><text x="750" y="380" text-anchor="middle" class="s">参与 collective / pipeline 通信</text>
+<rect x="1080" y="285" width="340" height="120" class="g"/><text x="1250" y="325" text-anchor="middle" class="h">Rank N / Worker</text><text x="1250" y="355" text-anchor="middle" class="p">本地模型分片 / KV cache</text><text x="1250" y="380" text-anchor="middle" class="s">执行对应 stage / partition</text>
+<path d="M250 405 V480 H750 M750 405 V480 M1250 405 V480 H750" class="l"/>
+<rect x="450" y="480" width="600" height="115" class="y"/><text x="750" y="520" text-anchor="middle" class="h">Distributed execution / collective communication</text><text x="750" y="550" text-anchor="middle" class="p">TP all-reduce / PP activation transfer / 其他并行通信</text><text x="750" y="575" text-anchor="middle" class="s">通信类型由模型并行拓扑与具体算子决定</text>
+<path d="M750 595 V660" class="l"/><rect x="450" y="660" width="600" height="100" class="b"/><text x="750" y="700" text-anchor="middle" class="h">Driver / Executor 聚合结果</text><text x="750" y="730" text-anchor="middle" class="p">返回权威 ModelRunnerOutput 或中间执行结果</text>
+<text x="750" y="815" text-anchor="middle" class="s">示意图：并非每个 rank 都返回相同结果；PP / TP 的返回职责与最终输出 rank 由实现决定。</text>
+</svg>

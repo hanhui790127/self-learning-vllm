@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="850" viewBox="0 0 1500 850">
+<defs><style>.t{font:bold 25px sans-serif;fill:#172b3a}.h{font:bold 17px sans-serif;fill:#172b3a}.p{font:14px sans-serif;fill:#243746}.s{font:12px sans-serif;fill:#526579}.b{fill:#eef4f8;stroke:#55748c;stroke-width:2;rx:12}.g{fill:#edf6ef;stroke:#538365;stroke-width:2;rx:12}.y{fill:#fff6e6;stroke:#b88735;stroke-width:2;rx:12}</style></defs>
+<rect width="1500" height="850" fill="white"/><text x="750" y="45" text-anchor="middle" class="t">Kernel 性能：算力、带宽与占用率的权衡</text>
+<rect x="80" y="140" width="390" height="140" class="b"/><text x="275" y="185" text-anchor="middle" class="h">Compute Bound</text><text x="275" y="220" text-anchor="middle" class="p">FLOPs / Tensor Core</text><text x="275" y="250" text-anchor="middle" class="s">矩阵乘、算术吞吐</text>
+<rect x="555" y="140" width="390" height="140" class="g"/><text x="750" y="185" text-anchor="middle" class="h">Memory Bound</text><text x="750" y="220" text-anchor="middle" class="p">HBM / L2 bandwidth</text><text x="750" y="250" text-anchor="middle" class="s">KV 读取、缓存复用</text>
+<rect x="1030" y="140" width="390" height="140" class="y"/><text x="1225" y="185" text-anchor="middle" class="h">Occupancy / Latency</text><text x="1225" y="220" text-anchor="middle" class="p">register / shared memory</text><text x="1225" y="250" text-anchor="middle" class="s">warp 数、CTA 数、隐藏延迟</text>
+<path d="M275 280 V390 H750 V450 M750 280 V450 M1225 280 V390 H750 V450" stroke="#526579" stroke-width="2" fill="none"/>
+<rect x="450" y="450" width="600" height="130" class="b"/><text x="750" y="495" text-anchor="middle" class="h">Kernel Design Trade-off</text><text x="750" y="530" text-anchor="middle" class="p">tile size · warp count · data reuse · synchronization</text><text x="750" y="557" text-anchor="middle" class="s">一个优化可能提升某项资源利用率，却恶化另一项</text>
+<path d="M750 580 V660" stroke="#526579" stroke-width="2"/>
+<rect x="450" y="660" width="600" height="110" class="g"/><text x="750" y="700" text-anchor="middle" class="h">Measured Latency / Throughput</text><text x="750" y="732" text-anchor="middle" class="p">profile real workload shapes, not only microbenchmarks</text>
+<text x="750" y="815" text-anchor="middle" class="s">Roofline 思路：先判断瓶颈属于算力、带宽还是延迟 / 占用，再决定优化方向。</text>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-label="vLLM V1 总体系统架构">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker><marker id="arrowBlue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#3974c6"/></marker><marker id="arrowTeal" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#198675"/></marker></defs>
+<rect width="100%" height="100%" rx="24" fill="#f7f9fc"/>
+<text x="56" y="62" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="30" font-weight="700" fill="#182230">vLLM V1 总体系统架构</text>
+<text x="56" y="98" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="16" fill="#526174">请求主链路自上而下；横向模块表示协作关系，不代表同一线程中的直接调用。</text>
+<rect x="590" y="130" width="420" height="76" rx="14" fill="#e9eef4" stroke="#64748b" stroke-width="2"/>
+<text x="800.0" y="162" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="700" fill="#182230">Client / SDK</text>
+<text x="800.0" y="189" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">HTTP · OpenAI-compatible API</text>
+<rect x="590" y="250" width="420" height="92" rx="14" fill="#dceafe" stroke="#3974c6" stroke-width="2"/>
+<text x="800.0" y="282" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="700" fill="#182230">接入层</text>
+<text x="800.0" y="309" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">API Server · Router · Serving Handler</text>
+<rect x="590" y="385" width="420" height="92" rx="14" fill="#d9f3ee" stroke="#198675" stroke-width="2"/>
+<text x="800.0" y="417" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="700" fill="#182230">输入处理层</text>
+<text x="800.0" y="444" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">OnlineRenderer · Renderer · InputProcessor</text>
+<rect x="590" y="520" width="420" height="92" rx="14" fill="#eee5ff" stroke="#7954b8" stroke-width="2"/>
+<text x="800.0" y="552" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="700" fill="#182230">引擎控制层</text>
+<text x="800.0" y="579" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">AsyncLLM · Engine Core · Output Processor</text>
+<rect x="270" y="665" width="430" height="105" rx="14" fill="#fff0d5" stroke="#b7791f" stroke-width="2"/>
+<text x="485.0" y="697" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="700" fill="#182230">资源调度层</text>
+<text x="485.0" y="724" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">Scheduler · Request State · Token Budget</text>
+<rect x="900" y="665" width="430" height="105" rx="14" fill="#fff0d5" stroke="#b7791f" stroke-width="2"/>
+<text x="1115.0" y="697" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="700" fill="#182230">KV Cache 资源管理</text>
+<text x="1115.0" y="724" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">KVCacheManager · Block Pool · Prefix Cache</text>
+<rect x="590" y="825" width="420" height="92" rx="14" fill="#dceafe" stroke="#3974c6" stroke-width="2"/>
+<text x="800.0" y="857" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="700" fill="#182230">执行派发层</text>
+<text x="800.0" y="884" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">Executor · Worker Process</text>
+<rect x="590" y="955" width="420" height="86" rx="14" fill="#d9f3ee" stroke="#198675" stroke-width="2"/>
+<text x="800.0" y="987" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="19" font-weight="700" fill="#182230">模型执行层</text>
+<text x="800.0" y="1014" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">Model Runner · Attention · Kernel · Sampler</text>
+<path d="M800,206 L800,250" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M800,342 L800,385" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M800,477 L800,520" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M800,612 L485,665" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M800,612 L1115,665" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M485,770 L800,825" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M1115,770 L800,825" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M800,917 L800,955" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M590,995 L390,995" fill="none" stroke="#198675" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrowTeal)"/>
+<text x="470" y="980" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" fill="#526174">执行结果 / 状态更新</text>
+<path d="M390,995 L390,566" fill="none" stroke="#198675" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrowTeal)"/>
+<path d="M390,566 L590,566" fill="none" stroke="#198675" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrowTeal)"/>
+<rect x="1250" y="850" width="280" height="105" rx="14" fill="#eee5ff" stroke="#7954b8" stroke-width="2"/>
+<text x="1390.0" y="882" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="17" font-weight="700" fill="#182230">分布式通信</text>
+<text x="1390.0" y="909" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">TP / PP / DP · Collective</text>
+<path d="M1010,870 L1250,900" fill="none" stroke="#7954b8" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrow)"/>
+<text x="1130" y="855" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" fill="#526174">并行协作</text>
+<text x="60" y="1045" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" fill="#526174">注：KV Cache Manager 管理逻辑 Block 与映射；KV Tensor 实际由执行侧设备内存承载。</text>
+</svg>

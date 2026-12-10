@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="850" viewBox="0 0 1600 850" role="img" aria-label="一次请求的端到端生命周期">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker><marker id="arrowBlue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#3974c6"/></marker><marker id="arrowTeal" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#198675"/></marker></defs>
+<rect width="100%" height="100%" rx="24" fill="#f7f9fc"/>
+<text x="56" y="62" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="30" font-weight="700" fill="#182230">一次请求的端到端生命周期</text>
+<text x="56" y="98" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="16" fill="#526174">从用户请求到增量输出；Engine Core 的调度与执行会循环多轮。</text>
+<rect x="55" y="310" width="110" height="125" rx="14" fill="#e9eef4" stroke="#64748b" stroke-width="2"/>
+<text x="110.0" y="342" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="700" fill="#182230">Client</text>
+<text x="110.0" y="369" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">HTTP Prompt</text>
+<path d="M165,372 L195,372" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="195" y="310" width="110" height="125" rx="14" fill="#dceafe" stroke="#3974c6" stroke-width="2"/>
+<text x="250.0" y="342" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="700" fill="#182230">API Router</text>
+<text x="250.0" y="369" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">路由分发</text>
+<path d="M305,372 L335,372" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="335" y="310" width="110" height="125" rx="14" fill="#dceafe" stroke="#3974c6" stroke-width="2"/>
+<text x="390.0" y="342" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="700" fill="#182230">Chat Serving</text>
+<text x="390.0" y="369" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">协议处理</text>
+<path d="M445,372 L475,372" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="475" y="310" width="120" height="125" rx="14" fill="#d9f3ee" stroke="#198675" stroke-width="2"/>
+<text x="535.0" y="342" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="700" fill="#182230">Renderer / InputProcessor</text>
+<text x="535.0" y="369" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">输入转换</text>
+<path d="M595,372 L615,372" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="615" y="310" width="120" height="125" rx="14" fill="#eee5ff" stroke="#7954b8" stroke-width="2"/>
+<text x="675.0" y="342" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="700" fill="#182230">AsyncLLM</text>
+<text x="675.0" y="369" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">提交 / 输出关联</text>
+<path d="M735,372 L755,372" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="755" y="310" width="110" height="125" rx="14" fill="#eee5ff" stroke="#7954b8" stroke-width="2"/>
+<text x="810.0" y="342" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="700" fill="#182230">Engine Core</text>
+<text x="810.0" y="369" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">请求生命周期</text>
+<path d="M865,372 L895,372" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="895" y="310" width="120" height="125" rx="14" fill="#fff0d5" stroke="#b7791f" stroke-width="2"/>
+<text x="955.0" y="342" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="700" fill="#182230">Scheduler + KV</text>
+<text x="955.0" y="369" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">批次决策 / Block</text>
+<path d="M1015,372 L1035,372" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="1035" y="310" width="120" height="125" rx="14" fill="#dceafe" stroke="#3974c6" stroke-width="2"/>
+<text x="1095.0" y="342" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="700" fill="#182230">Executor + Worker</text>
+<text x="1095.0" y="369" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">执行派发</text>
+<path d="M1155,372 L1175,372" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="1175" y="310" width="130" height="125" rx="14" fill="#d9f3ee" stroke="#198675" stroke-width="2"/>
+<text x="1240.0" y="342" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="700" fill="#182230">Model Runner</text>
+<text x="1240.0" y="369" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">Forward / Attention / Sample</text>
+<path d="M1305,372 L1315,372" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="1315" y="310" width="110" height="125" rx="14" fill="#d9f3ee" stroke="#198675" stroke-width="2"/>
+<text x="1370.0" y="342" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="700" fill="#182230">Output Processor</text>
+<text x="1370.0" y="369" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">解码 / 聚合</text>
+<path d="M1425,372 L1450,372" fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="1450" y="310" width="110" height="125" rx="14" fill="#e9eef4" stroke="#64748b" stroke-width="2"/>
+<text x="1505.0" y="342" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="700" fill="#182230">Serving / SSE</text>
+<text x="1505.0" y="369" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">响应交付</text>
+<path d="M1240,460 L955,610" fill="none" stroke="#b7791f" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrow)"/>
+<text x="1100" y="565" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" fill="#526174">未完成请求：下一轮调度</text>
+<path d="M955,610 L955,435" fill="none" stroke="#b7791f" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrow)"/>
+<path d="M1370,300 L390,190" fill="none" stroke="#198675" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrowTeal)"/>
+<text x="850" y="205" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" fill="#526174">增量输出 / 完成状态回传</text>
+<text x="800" y="730" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="17" fill="#182230">关键边界：HTTP 请求 ≠ EngineInput ≠ EngineCoreRequest ≠ SchedulerOutput ≠ ModelRunnerOutput</text>
+</svg>

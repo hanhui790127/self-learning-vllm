@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="820" viewBox="0 0 1500 820">
+<defs><style>
+.t{font:bold 25px sans-serif;fill:#172b3a}.h{font:bold 17px sans-serif;fill:#172b3a}.p{font:14px sans-serif;fill:#243746}.s{font:12px sans-serif;fill:#526579}.axis{stroke:#718096;stroke-width:2}.pre{fill:#dcecf8;stroke:#55748c;stroke-width:1.5}.dec{fill:#e3f2e5;stroke:#538365;stroke-width:1.5}.new{fill:#fff0cf;stroke:#b88735;stroke-width:1.5}.done{fill:#eee8f7;stroke:#8066a8;stroke-width:1.5}
+</style></defs>
+<rect width="1500" height="820" fill="white"/><text x="750" y="45" text-anchor="middle" class="t">Continuous Batching：每轮重新组织执行集合</text>
+<text x="250" y="110" class="h">请求 / 迭代</text>
+<g class="s"><text x="570" y="110" text-anchor="middle">Step 1</text><text x="800" y="110" text-anchor="middle">Step 2</text><text x="1030" y="110" text-anchor="middle">Step 3</text><text x="1260" y="110" text-anchor="middle">Step 4</text></g>
+<path d="M450 125 H1380" class="axis"/>
+<g class="h"><text x="250" y="190">Req A（长 Prompt）</text><text x="250" y="300">Req B（短 Prompt）</text><text x="250" y="410">Req C（后到达）</text><text x="250" y="520">Req D（Decode）</text><text x="250" y="630">Req E（后到达）</text></g>
+<g><rect x="465" y="150" width="210" height="60" class="pre"/><text x="570" y="185" text-anchor="middle" class="p">Prefill chunk 1</text><rect x="695" y="150" width="210" height="60" class="pre"/><text x="800" y="185" text-anchor="middle" class="p">Prefill chunk 2</text><rect x="925" y="150" width="210" height="60" class="dec"/><text x="1030" y="185" text-anchor="middle" class="p">Decode</text><rect x="1155" y="150" width="210" height="60" class="dec"/><text x="1260" y="185" text-anchor="middle" class="p">Decode / Finish</text>
+<rect x="465" y="260" width="210" height="60" class="pre"/><text x="570" y="295" text-anchor="middle" class="p">Prefill</text><rect x="695" y="260" width="210" height="60" class="dec"/><text x="800" y="295" text-anchor="middle" class="p">Decode</text><rect x="925" y="260" width="210" height="60" class="dec"/><text x="1030" y="295" text-anchor="middle" class="p">Decode</text><rect x="1155" y="260" width="210" height="60" class="done"/><text x="1260" y="295" text-anchor="middle" class="p">Finished / Removed</text>
+<rect x="695" y="370" width="210" height="60" class="new"/><text x="800" y="405" text-anchor="middle" class="p">Admit + Prefill</text><rect x="925" y="370" width="210" height="60" class="dec"/><text x="1030" y="405" text-anchor="middle" class="p">Decode</text><rect x="1155" y="370" width="210" height="60" class="dec"/><text x="1260" y="405" text-anchor="middle" class="p">Decode</text>
+<rect x="465" y="480" width="210" height="60" class="dec"/><text x="570" y="515" text-anchor="middle" class="p">Decode</text><rect x="695" y="480" width="210" height="60" class="dec"/><text x="800" y="515" text-anchor="middle" class="p">Decode</text><rect x="925" y="480" width="210" height="60" class="dec"/><text x="1030" y="515" text-anchor="middle" class="p">Decode</text><rect x="1155" y="480" width="210" height="60" class="dec"/><text x="1260" y="515" text-anchor="middle" class="p">Decode</text>
+<rect x="925" y="590" width="210" height="60" class="new"/><text x="1030" y="625" text-anchor="middle" class="p">Admit + Prefill</text><rect x="1155" y="590" width="210" height="60" class="dec"/><text x="1260" y="625" text-anchor="middle" class="p">Decode</text></g>
+<text x="450" y="710" class="p">每个 Step 都由 Scheduler 重新分配 token budget 和请求集合；完成的请求退出，新请求可加入，长 Prefill 可被切块。</text>
+<text x="450" y="742" class="s">示意图不代表固定的每轮 batch 大小，也不代表 Prefill 与 Decode 必须分属不同执行器。</text>
+<text x="450" y="774" class="s">真实调度还受 KV block 可用性、max_num_seqs、max_num_batched_tokens、异步执行及并行策略约束。</text>
+</svg>

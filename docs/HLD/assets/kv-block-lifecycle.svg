@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="850" viewBox="0 0 1500 850">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#526579"/></marker><style>.t{font:bold 25px sans-serif;fill:#172b3a}.h{font:bold 17px sans-serif;fill:#172b3a}.p{font:14px sans-serif;fill:#243746}.s{font:12px sans-serif;fill:#526579}.b{fill:#eef4f8;stroke:#55748c;stroke-width:2;rx:13}.g{fill:#edf6ef;stroke:#538365;stroke-width:2;rx:13}.y{fill:#fff6e6;stroke:#b88735;stroke-width:2;rx:13}.l{stroke:#526579;stroke-width:2.3;fill:none;marker-end:url(#a)}</style></defs>
+<rect width="1500" height="850" fill="white"/><text x="750" y="45" text-anchor="middle" class="t">KV Block 生命周期与 Prefix Cache 复用</text>
+<rect x="80" y="130" width="280" height="115" class="b"/><text x="220" y="172" text-anchor="middle" class="h">Free Block</text><text x="220" y="202" text-anchor="middle" class="p">空闲池 / 可分配</text>
+<rect x="440" y="130" width="300" height="115" class="g"/><text x="590" y="172" text-anchor="middle" class="h">Allocated / Referenced</text><text x="590" y="202" text-anchor="middle" class="p">请求持有 block 引用</text>
+<rect x="820" y="130" width="300" height="115" class="y"/><text x="970" y="172" text-anchor="middle" class="h">Computed / Cacheable</text><text x="970" y="202" text-anchor="middle" class="p">完整、可哈希的 prefix block</text>
+<rect x="1200" y="130" width="250" height="115" class="b"/><text x="1325" y="172" text-anchor="middle" class="h">Shared Hit</text><text x="1325" y="202" text-anchor="middle" class="p">新请求复用已有 block</text>
+<path d="M360 187 H440" class="l"/><path d="M740 187 H820" class="l"/><path d="M1120 187 H1200" class="l"/>
+<path d="M1325 245 V340 H970 V245" class="l"/><text x="1140" y="325" class="s">命中后增加引用</text>
+<rect x="440" y="390" width="300" height="115" class="b"/><text x="590" y="432" text-anchor="middle" class="h">Request Finished</text><text x="590" y="462" text-anchor="middle" class="p">释放该请求持有的引用</text>
+<path d="M590 245 V390" class="l"/>
+<rect x="820" y="390" width="300" height="115" class="y"/><text x="970" y="432" text-anchor="middle" class="h">ref_cnt == 0</text><text x="970" y="462" text-anchor="middle" class="p">缓存仍可能保留并被淘汰</text>
+<path d="M740 447 H820" class="l"/>
+<rect x="1200" y="390" width="250" height="115" class="g"/><text x="1325" y="432" text-anchor="middle" class="h">Eviction</text><text x="1325" y="462" text-anchor="middle" class="p">清除 hash / 回到 free pool</text>
+<path d="M1120 447 H1200" class="l"/><path d="M1325 505 V620 H220 V245" class="l"/>
+<text x="750" y="690" text-anchor="middle" class="h">关键区别</text><text x="750" y="725" text-anchor="middle" class="p">请求释放 ≠ block 立即可复用；缓存命中 ≠ 复制 KV 张量；block 元数据管理 ≠ KV tensor 存储。</text>
+<text x="750" y="770" text-anchor="middle" class="s">示意生命周期：实际引用计数、cache lookup、淘汰和分组策略由 Coordinator / SingleTypeManager / BlockPool 协同完成。</text>
+</svg>

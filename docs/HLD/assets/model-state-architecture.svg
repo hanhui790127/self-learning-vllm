@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#526579"/></marker><style>.t{font:bold 25px sans-serif;fill:#172b3a}.h{font:bold 18px sans-serif;fill:#172b3a}.p{font:14px sans-serif;fill:#243746}.s{font:12px sans-serif;fill:#526579}.b{fill:#eef4f8;stroke:#55748c;stroke-width:2;rx:13}.g{fill:#edf6ef;stroke:#538365;stroke-width:2;rx:13}.y{fill:#fff6e6;stroke:#b88735;stroke-width:2;rx:13}.l{stroke:#526579;stroke-width:2.3;fill:none;marker-end:url(#a)}</style></defs>
+<rect width="1500" height="900" fill="white"/><text x="750" y="45" text-anchor="middle" class="t">Model Runner 与 ModelState / Model Architecture 分工</text>
+<rect x="500" y="80" width="500" height="80" class="b"/><text x="750" y="112" text-anchor="middle" class="h">GPUModelRunner</text><text x="750" y="138" text-anchor="middle" class="p">batch / lifecycle / graph / common execution</text>
+<path d="M750 160 V220" class="l"/><rect x="380" y="220" width="740" height="105" class="g"/><text x="750" y="258" text-anchor="middle" class="h">ModelState Interface</text><text x="750" y="288" text-anchor="middle" class="p">model-specific inputs · attention metadata · embeddings · state hooks</text><text x="750" y="310" text-anchor="middle" class="s">init_model_state() 依据模型能力选择具体 State</text>
+<path d="M520 325 V390" class="l"/><path d="M750 325 V390" class="l"/><path d="M980 325 V390" class="l"/>
+<rect x="150" y="390" width="350" height="110" class="y"/><text x="325" y="430" text-anchor="middle" class="h">DefaultModelState</text><text x="325" y="460" text-anchor="middle" class="p">常见 causal LM</text>
+<rect x="575" y="390" width="350" height="110" class="y"/><text x="750" y="430" text-anchor="middle" class="h">EncoderDecoder / EncoderOnly</text><text x="750" y="460" text-anchor="middle" class="p">cross-attn / encoder-only</text>
+<rect x="1000" y="390" width="350" height="110" class="y"/><text x="1175" y="430" text-anchor="middle" class="h">MambaHybrid / Model-specific</text><text x="1175" y="460" text-anchor="middle" class="p">hybrid state / custom state</text>
+<path d="M325 500 V565 H750 M750 500 V565 M1175 500 V565 H750" class="l"/>
+<rect x="430" y="565" width="640" height="110" class="b"/><text x="750" y="605" text-anchor="middle" class="h">Model Architecture (nn.Module)</text><text x="750" y="635" text-anchor="middle" class="p">forward · compute_logits · model layers · multimodal components</text>
+<path d="M750 675 V735" class="l"/><rect x="430" y="735" width="640" height="95" class="g"/><text x="750" y="775" text-anchor="middle" class="h">Attention Backend / Operators / Kernels</text><text x="750" y="805" text-anchor="middle" class="p">实现 attention、MLP、MoE、norm 等算子</text>
+<text x="750" y="875" text-anchor="middle" class="s">Runner 保持通用；State 承载模型特定状态与输入准备；Model 实现网络结构和 forward。</text>
+</svg>

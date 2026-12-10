@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker><style>.h{font:700 27px sans-serif;fill:#0f172a}.t{font:600 19px sans-serif;fill:#0f172a}.s{font:15px sans-serif;fill:#334155}.b{stroke-width:2;rx:15;ry:15}.ar{stroke:#64748b;stroke-width:3;fill:none;marker-end:url(#a)}</style></defs>
+<rect width="1400" height="720" fill="white"/><text x="700" y="45" text-anchor="middle" class="h">vLLM V1 · Engine Core architecture position</text>
+<rect x="60" y="85" width="1280" height="115" rx="18" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/><text x="90" y="120" class="t">Frontend Runtime</text>
+<rect x="340" y="125" width="270" height="55" class="b" fill="#dbeafe" stroke="#3b82f6"/><text x="475" y="160" text-anchor="middle" class="t">Serving / Router</text>
+<rect x="790" y="125" width="270" height="55" class="b" fill="#dbeafe" stroke="#3b82f6"/><text x="925" y="160" text-anchor="middle" class="t">AsyncLLM</text><path d="M610 152 H790" class="ar"/>
+<rect x="60" y="245" width="1280" height="135" rx="18" fill="#f0fdf4" stroke="#4ade80" stroke-width="2"/><text x="90" y="280" class="t">Engine Control</text>
+<rect x="340" y="300" width="270" height="55" class="b" fill="#dcfce7" stroke="#16a34a"/><text x="475" y="335" text-anchor="middle" class="t">EngineCoreProc</text>
+<rect x="790" y="300" width="270" height="55" class="b" fill="#bbf7d0" stroke="#16a34a"/><text x="925" y="335" text-anchor="middle" class="t">EngineCore</text><path d="M925 180 V300" class="ar"/><path d="M610 327 H790" class="ar"/>
+<rect x="60" y="425" width="1280" height="110" rx="18" fill="#fffbeb" stroke="#fbbf24" stroke-width="2"/><text x="90" y="460" class="t">Scheduling</text>
+<rect x="340" y="475" width="270" height="45" class="b" fill="#fef3c7" stroke="#d97706"/><text x="475" y="505" text-anchor="middle" class="t">Scheduler</text>
+<rect x="790" y="475" width="270" height="45" class="b" fill="#fef3c7" stroke="#d97706"/><text x="925" y="505" text-anchor="middle" class="t">KV Cache Manager</text><path d="M925 355 V475" class="ar"/><path d="M610 497 H790" class="ar"/>
+<rect x="60" y="580" width="1280" height="105" rx="18" fill="#f5f3ff" stroke="#a78bfa" stroke-width="2"/><text x="90" y="615" class="t">Execution</text>
+<rect x="340" y="625" width="270" height="45" class="b" fill="#ede9fe" stroke="#8b5cf6"/><text x="475" y="655" text-anchor="middle" class="t">Executor</text>
+<rect x="790" y="625" width="390" height="45" class="b" fill="#ede9fe" stroke="#8b5cf6"/><text x="985" y="655" text-anchor="middle" class="t">Worker / Model Runner / GPU</text><path d="M925 520 V625" class="ar"/><path d="M610 647 H790" class="ar"/>
+</svg>

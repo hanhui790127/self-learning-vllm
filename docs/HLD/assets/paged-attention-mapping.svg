@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="850" viewBox="0 0 1500 850">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#526579"/></marker><style>.t{font:bold 25px sans-serif;fill:#172b3a}.h{font:bold 17px sans-serif;fill:#172b3a}.p{font:14px sans-serif;fill:#243746}.s{font:12px sans-serif;fill:#526579}.b{fill:#eef4f8;stroke:#55748c;stroke-width:2;rx:12}.g{fill:#edf6ef;stroke:#538365;stroke-width:2;rx:12}.y{fill:#fff6e6;stroke:#b88735;stroke-width:2;rx:12}.l{stroke:#526579;stroke-width:2.2;fill:none;marker-end:url(#a)}</style></defs>
+<rect width="1500" height="850" fill="white"/><text x="750" y="45" text-anchor="middle" class="t">Paged Attention：逻辑 Token 到物理 KV Block</text>
+<rect x="70" y="130" width="390" height="120" class="b"/><text x="265" y="170" text-anchor="middle" class="h">Logical Token Sequence</text><text x="265" y="205" text-anchor="middle" class="p">token positions 0 ... N-1</text>
+<rect x="555" y="130" width="390" height="120" class="y"/><text x="750" y="170" text-anchor="middle" class="h">Block Table</text><text x="750" y="205" text-anchor="middle" class="p">logical block → physical block ID</text>
+<rect x="1040" y="130" width="390" height="120" class="g"/><text x="1235" y="170" text-anchor="middle" class="h">Physical KV Cache</text><text x="1235" y="205" text-anchor="middle" class="p">K / V tensors divided into blocks</text>
+<path d="M460 190 H555" class="l"/><path d="M945 190 H1040" class="l"/>
+<path d="M265 250 V350 H750 V430" class="l"/><path d="M750 250 V430" class="l"/><path d="M1235 250 V350 H750 V430" class="l"/>
+<rect x="450" y="430" width="600" height="120" class="b"/><text x="750" y="470" text-anchor="middle" class="h">Slot Mapping</text><text x="750" y="505" text-anchor="middle" class="p">physical block ID × block_size + offset</text><text x="750" y="530" text-anchor="middle" class="s">写入当前 token 的 K/V slot</text>
+<path d="M750 550 V630" class="l"/><rect x="450" y="630" width="600" height="110" class="g"/><text x="750" y="670" text-anchor="middle" class="h">Attention Kernel</text><text x="750" y="702" text-anchor="middle" class="p">按 block table 读取历史 KV，执行 attention</text>
+<text x="750" y="800" text-anchor="middle" class="s">Paged KV 解决变长请求的内存管理与复用；Backend 决定如何高效访问这些 block。</text>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="930" viewBox="0 0 1500 930" role="img" aria-label="Chat Completion 请求接入流程">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker><marker id="arrowBlue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#3974c6"/></marker><marker id="arrowTeal" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#198675"/></marker></defs>
+<rect width="100%" height="100%" rx="24" fill="#f7f9fc"/>
+<text x="56" y="62" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="30" font-weight="700" fill="#182230">Chat Completion 请求接入流程</text>
+<text x="56" y="98" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="16" fill="#526174">请求路径：Router → Serving → Renderer 边界 → Engine Client → 响应组织。</text>
+<rect x="30" y="150" width="140" height="62" rx="12" fill="#e9eef4" stroke="#64748b" stroke-width="2"/>
+<text x="100" y="188" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="17" font-weight="700" fill="#182230">Client</text>
+<path d="M100,212 V820" stroke="#b8c4d2" stroke-width="2" stroke-dasharray="7 7"/>
+<rect x="320" y="150" width="140" height="62" rx="12" fill="#e9eef4" stroke="#64748b" stroke-width="2"/>
+<text x="390" y="188" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="17" font-weight="700" fill="#182230">API Router</text>
+<path d="M390,212 V820" stroke="#b8c4d2" stroke-width="2" stroke-dasharray="7 7"/>
+<rect x="610" y="150" width="140" height="62" rx="12" fill="#e9eef4" stroke="#64748b" stroke-width="2"/>
+<text x="680" y="188" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="17" font-weight="700" fill="#182230">Chat Serving</text>
+<path d="M680,212 V820" stroke="#b8c4d2" stroke-width="2" stroke-dasharray="7 7"/>
+<rect x="900" y="150" width="140" height="62" rx="12" fill="#e9eef4" stroke="#64748b" stroke-width="2"/>
+<text x="970" y="188" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="17" font-weight="700" fill="#182230">Engine Client</text>
+<path d="M970,212 V820" stroke="#b8c4d2" stroke-width="2" stroke-dasharray="7 7"/>
+<rect x="1190" y="150" width="140" height="62" rx="12" fill="#e9eef4" stroke="#64748b" stroke-width="2"/>
+<text x="1260" y="188" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="17" font-weight="700" fill="#182230">HTTP Response</text>
+<path d="M1260,212 V820" stroke="#b8c4d2" stroke-width="2" stroke-dasharray="7 7"/>
+<path d="M100,270 L390,270" fill="none" stroke="#3974c6" stroke-width="3" marker-end="url(#arrowBlue)"/>
+<text x="245.0" y="258" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" fill="#526174">POST /v1/chat/completions</text>
+<path d="M390,380 L680,380" fill="none" stroke="#3974c6" stroke-width="3" marker-end="url(#arrowBlue)"/>
+<text x="535.0" y="368" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" fill="#526174">create_chat_completion()</text>
+<path d="M680,490 L680,490" fill="none" stroke="#198675" stroke-width="3" marker-end="url(#arrowTeal)"/>
+<text x="680.0" y="478" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" fill="#526174">参数校验 / 选择 stream 分支</text>
+<path d="M680,600 L970,600" fill="none" stroke="#3974c6" stroke-width="3" marker-end="url(#arrowBlue)"/>
+<text x="825.0" y="588" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" fill="#526174">render_chat_request() / generate()</text>
+<path d="M970,710 L680,710" fill="none" stroke="#198675" stroke-width="3" marker-end="url(#arrowTeal)"/>
+<text x="825.0" y="698" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" fill="#526174">异步输出 / 请求级结果</text>
+<path d="M680,820 L1260,820" fill="none" stroke="#3974c6" stroke-width="3" marker-end="url(#arrowBlue)"/>
+<text x="970.0" y="808" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" fill="#526174">StreamingResponse 或 JSONResponse</text>
+<text x="750" y="885" text-anchor="middle" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" fill="#526174">客户端断连 / 取消处理与流式输出生命周期相关；具体分支以对应 Serving 实现为准。</text>
+</svg>
