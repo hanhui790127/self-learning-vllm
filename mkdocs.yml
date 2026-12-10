@@ -82,6 +82,20 @@ nav:
       - 10. sample: 01-vllm-core/vllm-v1-prompt-to-output-flow-chapter13-only.md
   - HLD:
       - 1. vLLM 整体架构: HLD/00-vllm-overall-system-architecture.md
-      - 2. PagedAttention: HLD/01-entrypoints-request-ingress.md
-      - 3. KV Cache Manager: HLD/02-input-processing.md
-      - 4. KV Cache Manager: HLD/03-engine-core.md
+      - 2. entrypoints: HLD/01-entrypoints-request-ingress.md
+      - 3. input-processing: HLD/02-input-processing.md
+      - 4. engine-core: HLD/03-engine-core.md
+      - 5. scheduler: HLD/04-scheduler.md
+      - 6. kv-cache-manager: HLD/05-kv-cache-manager.md
+      - 7. executor: HLD/06-executor.md
+      - 8. gpu-worker: HLD/07-gpu-worker.md
+      - 9. model-runner: HLD/08-model-runner.md
+      - 10. model-state-models: HLD/09-model-state-models.md
+      - 11. attention-backendr: HLD/10-attention-backend.md
+      - 12. cuda-kernels: HLD/11-cuda-kernels.md
+      - 13. distributed: HLD/12-distributed.md
+
+
+
+
+      
