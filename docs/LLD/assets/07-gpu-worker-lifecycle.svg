@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="510" viewBox="0 0 1600 510">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker></defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="60" y="58" font-size="32" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">vLLM V1 07｜核心生命周期</text>
+<text x="60" y="94" font-size="18" font-family="Arial,sans-serif" fill="#475569">从入口对象到结果/资源回收的主路径；实际分支以固定版本源码为准。</text>
+<rect x="60" y="135" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="76" y="166" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">Executor 创建 Worker / Wrapp</text>
+<text x="76" y="193" font-size="13" font-family="Arial,sans-serif" fill="#475569">Executor 创建 Worker /</text>
+<text x="76" y="213" font-size="13" font-family="Arial,sans-serif" fill="#475569">Wrapper 并传入 vLLM config 与</text>
+<text x="76" y="233" font-size="13" font-family="Arial,sans-serif" fill="#475569">rank 信息</text>
+<rect x="410" y="135" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="426" y="166" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">Worker 构造阶段保存设备、rank、cache</text>
+<text x="426" y="193" font-size="13" font-family="Arial,sans-serif" fill="#475569">Worker 构造阶段保存设备、rank、cache</text>
+<text x="426" y="213" font-size="13" font-family="Arial,sans-serif" fill="#475569">与 model runner 配置</text>
+<rect x="760" y="135" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="776" y="166" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">init_worker()/init_device(</text>
+<text x="776" y="193" font-size="13" font-family="Arial,sans-serif" fill="#475569">init_worker()/init_device()</text>
+<text x="776" y="213" font-size="13" font-family="Arial,sans-serif" fill="#475569">绑定当前设备并建立 distributed</text>
+<text x="776" y="233" font-size="13" font-family="Arial,sans-serif" fill="#475569">environment</text>
+<rect x="1110" y="135" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="1126" y="166" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">load_model() 经模型加载组件构造模型实例</text>
+<text x="1126" y="193" font-size="13" font-family="Arial,sans-serif" fill="#475569">load_model() 经模型加载组件构造模型实例</text>
+<rect x="60" y="295" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="76" y="326" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">查询 KV cache spec / layout</text>
+<text x="76" y="353" font-size="13" font-family="Arial,sans-serif" fill="#475569">供 EngineCore 计算全局 cache</text>
+<text x="76" y="373" font-size="13" font-family="Arial,sans-serif" fill="#475569">config</text>
+<rect x="410" y="295" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="426" y="326" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">initialize_from_config() 在</text>
+<text x="426" y="353" font-size="13" font-family="Arial,sans-serif" fill="#475569">initialize_from_config()</text>
+<text x="426" y="373" font-size="13" font-family="Arial,sans-serif" fill="#475569">在设备侧分配/绑定 KV cache</text>
+<rect x="760" y="295" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="776" y="326" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">compile_or_warm_up_model()</text>
+<text x="776" y="353" font-size="13" font-family="Arial,sans-serif" fill="#475569">compile_or_warm_up_model()</text>
+<text x="776" y="373" font-size="13" font-family="Arial,sans-serif" fill="#475569">触发模型图/内核预热并测量资源</text>
+<rect x="1110" y="295" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="1126" y="326" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">execute_model(SchedulerOut</text>
+<text x="1126" y="353" font-size="13" font-family="Arial,sans-serif" fill="#475569">execute_model(SchedulerOutp</text>
+<text x="1126" y="373" font-size="13" font-family="Arial,sans-serif" fill="#475569">ut) 进入本地 Model Runner</text>
+<path d="M390 197.0 L402 197.0" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<path d="M740 197.0 L752 197.0" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<path d="M1090 197.0 L1102 197.0" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<path d="M1275.0 259 L1275.0 281 L225.0 283" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<path d="M390 357.0 L402 357.0" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<path d="M740 357.0 L752 357.0" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<path d="M1090 357.0 L1102 357.0" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+</svg>

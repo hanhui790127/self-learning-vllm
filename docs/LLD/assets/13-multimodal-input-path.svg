@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650">
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#526174"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172033}.h{font-size:25px;font-weight:700}.sub{font-size:14px;fill:#526174}.bh{font-size:18px;font-weight:700}.bt{font-size:14px;fill:#344054}.al{font-size:13px;fill:#526174}</style></defs>
+<rect width="100%" height="100%" rx="18" fill="#fff"/><text x="40" y="48" class="h">多模态输入路径：文本与媒体分支汇合</text><text x="40" y="76" class="sub">多模态载荷的具体处理由模型与 Processor 决定；图中只表达通用职责边界。</text>
+<path d="M290 207.5 L380 147.5" stroke="#526174" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+<text x="343.0" y="169.5" class="al">text</text>
+<path d="M170.0 265 L510.0 300" stroke="#526174" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+<text x="348.0" y="274.5" class="al">media</text>
+<path d="M510.0 205 L950.0 190" stroke="#526174" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+<text x="738.0" y="189.5" class="al">token side</text>
+<path d="M640 357.5 L800 257.5" stroke="#526174" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+<text x="728.0" y="299.5" class="al">media side</text>
+<path d="M950.0 325 L950.0 450" stroke="#526174" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+<text x="958.0" y="379.5" class="al">later stage</text>
+<rect x="50" y="150" width="240" height="115" rx="14" fill="#EAF2FF" stroke="#9AA8B8" stroke-width="1.4"/>
+<text x="68" y="180" class="bh">API Content</text>
+<text x="68" y="206" class="bt">text / image / audio / video</text>
+<text x="68" y="227" class="bt">结构化 content parts</text>
+<rect x="380" y="90" width="260" height="115" rx="14" fill="#F2ECFF" stroke="#9AA8B8" stroke-width="1.4"/>
+<text x="398" y="120" class="bh">Text Branch</text>
+<text x="398" y="146" class="bt">消息文本与模板</text>
+<text x="398" y="167" class="bt">Tokenizer / Token IDs</text>
+<rect x="380" y="300" width="260" height="115" rx="14" fill="#FFF1E4" stroke="#9AA8B8" stroke-width="1.4"/>
+<text x="398" y="330" class="bh">Media Branch</text>
+<text x="398" y="356" class="bt">解码 / 采样 / Processor</text>
+<text x="398" y="377" class="bt">视觉、音频、视频输入</text>
+<rect x="800" y="190" width="300" height="135" rx="14" fill="#E8F6EF" stroke="#9AA8B8" stroke-width="1.4"/>
+<text x="818" y="220" class="bh">EngineInput</text>
+<text x="818" y="246" class="bt">token IDs + multimodal payload</text>
+<text x="818" y="267" class="bt">位置/类型/对齐元数据</text>
+<rect x="800" y="450" width="300" height="100" rx="14" fill="#F1F3F5" stroke="#9AA8B8" stroke-width="1.4"/>
+<text x="818" y="480" class="bh">Model Input Prep</text>
+<text x="818" y="506" class="bt">后续由 Model Runner 消费</text>
+<text x="818" y="527" class="bt">不等同于 KV Cache</text>
+</svg>

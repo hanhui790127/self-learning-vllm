@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="510" viewBox="0 0 1600 510">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker></defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="60" y="58" font-size="32" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">vLLM V1 12｜核心生命周期</text>
+<text x="60" y="94" font-size="18" font-family="Arial,sans-serif" fill="#475569">从入口对象到结果/资源回收的主路径；实际分支以固定版本源码为准。</text>
+<rect x="60" y="135" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="76" y="166" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">ParallelConfig 确定 TP/PP/DP</text>
+<text x="76" y="193" font-size="13" font-family="Arial,sans-serif" fill="#475569">ParallelConfig 确定 TP/PP/DP</text>
+<text x="76" y="213" font-size="13" font-family="Arial,sans-serif" fill="#475569">等并行规模与拓扑参数</text>
+<rect x="410" y="135" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="426" y="166" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">distributed environment 初始</text>
+<text x="426" y="193" font-size="13" font-family="Arial,sans-serif" fill="#475569">distributed environment 初始化</text>
+<text x="426" y="213" font-size="13" font-family="Arial,sans-serif" fill="#475569">global/local rank 与 process</text>
+<text x="426" y="233" font-size="13" font-family="Arial,sans-serif" fill="#475569">groups</text>
+<rect x="760" y="135" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="776" y="166" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">Executor 根据 rank mapping 创</text>
+<text x="776" y="193" font-size="13" font-family="Arial,sans-serif" fill="#475569">Executor 根据 rank mapping 创建</text>
+<text x="776" y="213" font-size="13" font-family="Arial,sans-serif" fill="#475569">Worker ranks</text>
+<rect x="1110" y="135" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="1126" y="166" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">EngineCore per DP rank 驱动各</text>
+<text x="1126" y="193" font-size="13" font-family="Arial,sans-serif" fill="#475569">EngineCore per DP rank 驱动各自</text>
+<text x="1126" y="213" font-size="13" font-family="Arial,sans-serif" fill="#475569">Scheduler/Executor 工作流</text>
+<rect x="60" y="295" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="76" y="326" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">TP ranks 在层内执行 shard 并通过 A</text>
+<text x="76" y="353" font-size="13" font-family="Arial,sans-serif" fill="#475569">TP ranks 在层内执行 shard 并通过 Al</text>
+<text x="76" y="373" font-size="13" font-family="Arial,sans-serif" fill="#475569">lReduce/AllGather/ReduceSca</text>
+<text x="76" y="393" font-size="13" font-family="Arial,sans-serif" fill="#475569">tter 协作</text>
+<rect x="410" y="295" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="426" y="326" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">PP ranks 按 stage 执行层</text>
+<text x="426" y="353" font-size="13" font-family="Arial,sans-serif" fill="#475569">并传递 IntermediateTensors</text>
+<rect x="760" y="295" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="776" y="326" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">DP ranks 处理副本级请求分配与必要的执行同步</text>
+<text x="776" y="353" font-size="13" font-family="Arial,sans-serif" fill="#475569">DP ranks</text>
+<text x="776" y="373" font-size="13" font-family="Arial,sans-serif" fill="#475569">处理副本级请求分配与必要的执行同步/dummy</text>
+<text x="776" y="393" font-size="13" font-family="Arial,sans-serif" fill="#475569">batch</text>
+<rect x="1110" y="295" width="330" height="124" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="1126" y="326" font-size="18" font-family="Arial,sans-serif" font-weight="700" fill="#0f172a">MoE EP 路径按 router 结果 dispa</text>
+<text x="1126" y="353" font-size="13" font-family="Arial,sans-serif" fill="#475569">MoE EP 路径按 router 结果</text>
+<text x="1126" y="373" font-size="13" font-family="Arial,sans-serif" fill="#475569">dispatch token、expert</text>
+<text x="1126" y="393" font-size="13" font-family="Arial,sans-serif" fill="#475569">compute、combine</text>
+<path d="M390 197.0 L402 197.0" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<path d="M740 197.0 L752 197.0" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<path d="M1090 197.0 L1102 197.0" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<path d="M1275.0 259 L1275.0 281 L225.0 283" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<path d="M390 357.0 L402 357.0" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<path d="M740 357.0 L752 357.0" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<path d="M1090 357.0 L1102 357.0" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+</svg>
