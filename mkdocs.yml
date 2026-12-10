@@ -96,6 +96,7 @@ nav:
       - 13. distributed: HLD/12-distributed.md
   - LLD:
       - 1. vLLM 整体架构: LLD/00-vllm-overall-system-architecture-lld.md
+      - 2. entrypoints: HLD/LLD/01-vllm-entrypoints-lld.md
 
 
 
