@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650">
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#526174"/></marker><style>text{font-family:Arial,'Noto Sans CJK SC',sans-serif;fill:#172033}.h{font-size:25px;font-weight:700}.sub{font-size:14px;fill:#526174}.bh{font-size:18px;font-weight:700}.bt{font-size:14px;fill:#344054}.al{font-size:13px;fill:#526174}</style></defs>
+<rect width="100%" height="100%" rx="18" fill="#fff"/><text x="40" y="48" class="h">Input Processing：系统边界与输入契约</text><text x="40" y="76" class="sub">从 API 语义输入到 EngineCoreRequest；箭头表示数据/控制交接，不表示全部是同步函数调用。</text>
+<path d="M290 210.0 L350 210.0" stroke="#526174" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+<text x="328.0" y="202.0" class="al">render</text>
+<path d="M590 210.0 L650 210.0" stroke="#526174" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+<text x="628.0" y="202.0" class="al">rendered input</text>
+<path d="M870 210.0 L930 210.0" stroke="#526174" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+<text x="908.0" y="202.0" class="al">normalize</text>
+<path d="M1040.0 270 L610.0 440" stroke="#526174" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+<text x="833.0" y="347.0" class="al">construct</text>
+<path d="M740 505.0 L850 505.0" stroke="#526174" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+<text x="803.0" y="497.0" class="al">submit</text>
+<rect x="50" y="150" width="240" height="120" rx="14" fill="#EAF2FF" stroke="#9AA8B8" stroke-width="1.4"/>
+<text x="68" y="180" class="bh">Serving Handler</text>
+<text x="68" y="206" class="bt">协议请求、模板参数</text>
+<text x="68" y="227" class="bt">Sampling 参数、请求上下文</text>
+<rect x="350" y="150" width="240" height="120" rx="14" fill="#F2ECFF" stroke="#9AA8B8" stroke-width="1.4"/>
+<text x="368" y="180" class="bh">OnlineRenderer</text>
+<text x="368" y="206" class="bt">Chat / Completion 渲染</text>
+<text x="368" y="227" class="bt">Template、Tokenizer、Parser</text>
+<rect x="650" y="150" width="220" height="120" rx="14" fill="#E8F6EF" stroke="#9AA8B8" stroke-width="1.4"/>
+<text x="668" y="180" class="bh">EngineInput</text>
+<text x="668" y="206" class="bt">token / multimodal / embeds</text>
+<text x="668" y="227" class="bt">模型输入表示与辅助元数据</text>
+<rect x="930" y="150" width="220" height="120" rx="14" fill="#FFF1E4" stroke="#9AA8B8" stroke-width="1.4"/>
+<text x="948" y="180" class="bh">InputProcessor</text>
+<text x="948" y="206" class="bt">校验、规范化</text>
+<text x="948" y="227" class="bt">请求元数据与契约组装</text>
+<rect x="480" y="440" width="260" height="130" rx="14" fill="#F1F3F5" stroke="#9AA8B8" stroke-width="1.4"/>
+<text x="498" y="470" class="bh">EngineCoreRequest</text>
+<text x="498" y="496" class="bt">request_id、prompt 表示</text>
+<text x="498" y="517" class="bt">params、LoRA、priority 等</text>
+<rect x="850" y="440" width="260" height="130" rx="14" fill="#EAF2FF" stroke="#9AA8B8" stroke-width="1.4"/>
+<text x="868" y="470" class="bh">AsyncLLM / EngineCore</text>
+<text x="868" y="496" class="bt">提交请求</text>
+<text x="868" y="517" class="bt">后续调度与执行不属于本篇</text>
+</svg>
