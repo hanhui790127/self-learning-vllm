@@ -1,0 +1,578 @@
+# 12｜Distributed：TP / PP / DP、Collective Communication 与跨节点执行
+
+> **源码基准：** [`hanhui790127/vllm-v0.35.0-study`](https://github.com/hanhui790127/vllm-v0.35.0-study/tree/v0.35.0-study)，分支 / Tag：`v0.35.0-study`。  
+> **EngineCore：** [`vllm/v1/engine/core.py`](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py)  
+> **Executor：** [`vllm/v1/executor/`](https://github.com/hanhui790127/vllm-v0.35.0-study/tree/v0.35.0-study/vllm/v1/executor)  
+> **Distributed：** [`vllm/distributed/`](https://github.com/hanhui790127/vllm-v0.35.0-study/tree/v0.35.0-study/vllm/distributed)  
+> **Parallel State：** [`vllm/distributed/parallel_state.py`](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/distributed/parallel_state.py)
+
+本篇是本系列第 12 篇，聚焦 vLLM V1 的分布式执行：一个模型如何跨 GPU / 进程 / 节点运行，Tensor Parallel、Pipeline Parallel、Data Parallel 分别解决什么问题，以及 collective communication 如何嵌入模型执行路径。
+
+对于 Linux 内核网络开发工程师，本篇尤其值得关注：模型并行通信会把 GPU 内存、进程通信、网络拓扑和执行流水线紧密结合起来。理解这些边界，是进一步研究 NCCL、NVLink、InfiniBand、RoCE 和分布式推理性能的基础。
+
+---
+
+## 1. vLLM Distributed 在整体架构中的位置
+
+![Distributed 架构](assets/distributed-architecture.svg)
+
+vLLM 分布式执行不是单纯把模型复制到多张 GPU。它需要同时管理：
+
+- EngineCore；
+- Executor；
+- Worker processes；
+- global rank / local rank；
+- process groups；
+- 模型切分；
+- GPU 间通信；
+- 跨节点通信；
+- DP 请求路由与同步；
+- PP batch queue 与 pipeline 调度。
+
+### 1.1 EngineCore 与 Worker 的关系
+
+EngineCore 持有一个 Executor。Executor 根据并行配置创建一个或多个 Worker / rank，并把 SchedulerOutput 分发到对应执行端。
+
+每个 DP rank 通常有自己的 EngineCore / 请求调度工作流；该 DP rank 内部的模型执行可能再由 TP × PP 等 Worker ranks 组成。
+
+### 1.2 为什么需要 Parallel State？
+
+模型执行代码不能在每一层都重新计算 rank、group 和通信拓扑。
+
+`parallel_state.py` 提供统一的分布式状态访问入口，例如 TP / PP / DP 等 group 的获取，以及相关 rank / world size 信息。
+
+模型层、Worker、Attention backend 和 Executor 可以通过这些 group 访问当前执行拓扑。
+
+---
+
+## 2. 三个主要并行维度：TP / PP / DP
+
+![TP / PP / DP 维度](assets/tp-pp-dp-dimensions.svg)
+
+### 2.1 Tensor Parallel（TP）
+
+TP 把同一模型层中的张量运算拆分到多个 rank。
+
+例如一个线性层：
+
+\[
+Y=XW
+\]
+
+如果 W 按输出维度或输入维度切分，不同 rank 只计算局部结果。之后可能需要 AllGather、AllReduce 或 ReduceScatter 等 collective 操作合并结果。
+
+TP 主要解决：
+
+- 单卡显存无法容纳完整模型层；
+- 单卡算力不足；
+- 大矩阵计算需要多 GPU 协同。
+
+TP 的代价是层内通信频繁，通信延迟和带宽会直接影响每层执行时间。
+
+### 2.2 Pipeline Parallel（PP）
+
+PP 将模型的不同层分配给不同 stage。
+
+例如：
+
+```text
+Stage 0: Embedding + Layers 0..N/2
+                 │
+                 ▼ IntermediateTensors
+Stage 1: Layers N/2+1..N + LM Head
+```
+
+Stage 0 完成一部分层计算后，把中间激活传给 Stage 1。Stage 1 继续执行剩余层。
+
+PP 主要解决：
+
+- 模型层数多，单卡显存不足；
+- 模型需要跨设备 / 节点切分；
+- 通过多个在途 batch 提高流水线利用率。
+
+PP 的代价是 stage 间激活传输、pipeline bubble 和 stage 负载不均。
+
+### 2.3 Data Parallel（DP）
+
+DP 创建多个模型副本，每个副本处理不同请求或请求批次。
+
+DP 主要解决：
+
+- 服务吞吐扩展；
+- 多个模型副本分担请求；
+- 将请求流量分配到不同执行副本。
+
+DP 与 TP / PP 的关键区别：DP 是副本级扩展，不是把同一层切分到不同 GPU。
+
+### 2.4 三者可以组合
+
+常见模型并行 world size 可以表示为：
+
+\[
+world\_size = TP \times PP
+\]
+
+若再考虑 DP：
+
+\[
+total\_workers \approx DP \times TP \times PP
+\]
+
+这是理解进程数量的简化公式。实际还可能涉及 DCP、PCP、EP、MTP 等其他并行维度，以及 DP coordinator / external launcher 等进程。
+
+---
+
+## 3. Rank 与 Process Group
+
+### 3.1 Global Rank
+
+Global rank 是分布式 world 中进程的全局编号。
+
+### 3.2 Local Rank
+
+Local rank 表示当前节点 / 本地设备范围内的 rank。多节点场景下，global rank 与 local rank 不能混用。
+
+### 3.3 Process Group
+
+不同并行维度需要不同通信组：
+
+- TP group：同一模型层 tensor shard 的 rank；
+- PP group：不同 pipeline stage 的 rank；
+- DP group：不同模型副本对应的 rank；
+- EP group：Expert Parallel 的通信组；
+- DCP / PCP group：Context Parallel 相关通信组。
+
+一个进程可以同时属于多个 group，但在每个 group 中的 rank 和 world size 可能不同。
+
+### 3.4 为什么不能只看 `rank`？
+
+同一个 global rank 在 TP group、PP group 和 DP group 中可能有不同的 group-local rank。
+
+例如：
+
+- TP rank 决定当前张量分片位置；
+- PP rank 决定当前模型层 stage；
+- DP rank 决定当前模型副本。
+
+因此阅读分布式代码时，要明确每个 rank 是哪个 group 的 rank。
+
+---
+
+## 4. Collective Communication：TP 的核心通信模式
+
+![TP / PP 通信数据流](assets/distributed-communication-flow.svg)
+
+### 4.1 AllReduce
+
+所有 rank 提供一个 Tensor，执行 Reduce，再把结果广播给所有 rank。
+
+典型用途：部分张量并行线性层的局部结果求和。
+
+### 4.2 AllGather
+
+每个 rank 提供一个 Tensor 分片，所有 rank 收集所有分片，得到完整 Tensor。
+
+典型用途：将分片结果组合成完整张量。
+
+### 4.3 ReduceScatter
+
+先 Reduce，再把结果分片分发给各 rank。
+
+典型用途：减少完整 Tensor 在每个 rank 上的冗余存储或后续通信量。
+
+### 4.4 Broadcast
+
+一个 rank 的数据发送给 group 内其他 rank。
+
+常见于共享控制信息、采样结果或 PP 相关辅助数据。
+
+### 4.5 Send / Recv
+
+点对点传输。PP stage 之间通常需要传递中间激活或其他 stage 数据。
+
+---
+
+## 5. Pipeline Parallel：Stage 间数据流
+
+### 5.1 IntermediateTensors
+
+在 PP 模式下，非 first rank 不一定从 input IDs 开始执行。它可能接收上一个 stage 产生的 IntermediateTensors。
+
+在 Model Runner 中：
+
+- first PP rank 准备输入 token / embeddings；
+- 中间 rank 接收 IntermediateTensors；
+- 每个 stage 执行自己负责的模型层；
+- last PP rank 产生最终 hidden states 并完成采样路径。
+
+### 5.2 为什么需要 Batch Queue？
+
+若每次都等待前一个 batch 的整个 PP 流水线完成后才提交下一批，容易出现 pipeline bubble。
+
+EngineCore 的 `max_concurrent_batches` 和 `step_with_batch_queue()` 可以让多个 batch 同时处于 in-flight 状态，提高 PP stage 的工作连续性。
+
+### 5.3 Pipeline Bubble
+
+当某个 stage 等待上游激活或下游资源时，GPU 可能暂时没有可执行工作。
+
+减少 bubble 的方向包括：
+
+- 更合理的 stage 切分；
+- 足够的 in-flight batches；
+- 均衡各 stage 计算量；
+- 减少 stage 间传输延迟；
+- 避免某个 stage 成为瓶颈。
+
+---
+
+## 6. Data Parallel：多副本请求调度
+
+DP 的目标是将请求分散到多个模型副本，提高总体吞吐。
+
+### 6.1 DP Rank 与 EngineCore
+
+在 V1 架构中，EngineCore 可以按 DP rank 组织。每个 DP rank 有自己的 Scheduler / KV cache / Executor 工作流。
+
+### 6.2 DP Load Balancing
+
+请求路由需要考虑不同 DP rank 的负载，避免某个副本队列很长而其他副本空闲。
+
+不同 DP backend / coordinator 可能使用不同的负载均衡和同步机制。
+
+### 6.3 DP Synchronization
+
+DP ranks 在某些模型执行路径中需要同步 batch 信息或 token 数，确保相关 collective / graph dispatch 路径兼容。
+
+Model Runner 中可见 `dispatch_cg_and_sync_dp()` 等逻辑，用于协调 DP ranks 的执行描述。
+
+### 6.4 Dummy Batch
+
+某些 DP busy loop 在空闲 rank 上也可能运行 dummy batch，以满足跨 rank 同步和执行节奏要求。
+
+因此要区分：
+
+- 真实请求 batch；
+- dummy batch；
+- DP synchronization；
+- DP request routing。
+
+---
+
+## 7. Multi-Node：跨节点执行与网络传输
+
+当 TP / PP 跨节点时，通信路径可能跨越：
+
+- 同一 GPU 的 SM / shared memory；
+- 同一 GPU 芯片内部；
+- NVLink / NVSwitch；
+- PCIe；
+- 节点内共享内存 / IPC；
+- InfiniBand；
+- RoCE；
+- Ethernet。
+
+### 7.1 拓扑的重要性
+
+相同 TP / PP 配置，在不同 GPU 拓扑下性能可能差异很大。
+
+例如：
+
+- NVLink 互联通常比跨节点网络延迟更低；
+- PCIe 拓扑可能存在 root complex / NUMA 差异；
+- 多节点 RDMA 需要考虑 NIC 位置、GPU Direct RDMA、rail 数量和网络拥塞；
+- PP 对大块中间激活传输敏感；
+- TP 对频繁 collective latency / bandwidth 敏感。
+
+### 7.2 TP 与 PP 对网络的不同要求
+
+| 维度 | 通信特征 | 网络关注点 |
+|---|---|---|
+| TP | 层内频繁 collective | 低延迟、高带宽、拓扑一致性 |
+| PP | stage 间激活传输 | 传输吞吐、流水线延迟、batch 粒度 |
+| DP | 副本间请求分配 / 部分同步 | 请求路由、负载均衡、同步开销 |
+| KV Transfer | 跨 Worker / 节点传输 KV | 大规模缓存数据吞吐、传输与生命周期协调 |
+
+---
+
+## 8. vLLM 与 RDMA / RoCE 的关系
+
+对于 Linux 内核网络开发者，这部分是连接 vLLM 与 RDMA 技术栈的重点。
+
+### 8.1 通信不是全部都由 vLLM 自己实现
+
+vLLM 的分布式执行会通过分布式通信后端和 Worker / Executor 调用通信操作。底层可能由 NCCL 等库处理 GPU collective 和网络通信。
+
+因此研究时要区分：
+
+- vLLM 的 rank / group / 调度逻辑；
+- PyTorch distributed / process group；
+- NCCL collective；
+- NIC / RDMA transport；
+- GPU Direct RDMA / PCIe / NVLink；
+- Linux 网络栈与 RDMA subsystem。
+
+### 8.2 GPU Direct RDMA
+
+在支持的硬件与软件配置下，NIC 可以直接访问 GPU memory，减少 CPU staging copy。
+
+但是否启用、是否真正走 GPUDirect RDMA，取决于硬件、驱动、CUDA / NCCL、NIC、网络和部署配置，不能只凭“用了 NCCL”就认定一定走了 GPUDirect RDMA。
+
+### 8.3 RoCE
+
+RoCE 将 RDMA 语义运行在 Ethernet 上。性能和稳定性受网络配置影响，例如：
+
+- PFC / ECN；
+- 拥塞控制；
+- MTU；
+- NIC / switch firmware；
+- NUMA 亲和性；
+- GPU / NIC PCIe 拓扑；
+- 多 rail 负载均衡。
+
+vLLM 本身不是 RoCE 协议栈实现者，但分布式推理的端到端性能会受这些因素影响。
+
+---
+
+## 9. Expert Parallel（EP）与 MoE
+
+MoE 模型的专家权重可以分布到不同 rank。
+
+一次 MoE forward 通常涉及：
+
+1. Router 计算 token 到 expert 的路由；
+2. 将 token dispatch 到对应 expert rank；
+3. Expert 执行本地计算；
+4. 将 expert 输出 combine 回原 token / batch 顺序。
+
+### 9.1 EP 与 TP 的区别
+
+- TP：同一个模型层内部的矩阵 / 张量切分；
+- EP：不同 expert 分布在不同 rank；
+- DP：多个模型副本分担请求；
+- PP：不同模型层分布在不同 stage。
+
+### 9.2 All-to-All
+
+MoE dispatch / combine 常见 All-to-All 通信。其通信量和路由不均衡程度可能影响整体性能。
+
+### 9.3 Expert Load Balancing
+
+若少数 expert 收到大量 token，而其他 expert 空闲，会产生负载不均。EPLB 等机制用于改善专家分布与负载。
+
+---
+
+## 10. KV Transfer 与 Distributed Inference
+
+KV Transfer 与模型并行通信不同。
+
+它关注的是将请求已经计算出的 KV cache 从一个执行实例 / Worker 传输到另一个执行实例，以支持：
+
+- Prefill / Decode disaggregation；
+- KV offload；
+- 远端 prefix cache；
+- 分布式 KV cache；
+- 远端推理服务协同。
+
+### 10.1 Prefill / Decode Disaggregation
+
+Prefill 节点负责处理 prompt，生成 KV cache；Decode 节点接收 KV cache 后继续生成。
+
+这可以让 Prefill 和 Decode 使用不同硬件资源，但需要解决：
+
+- KV block layout 兼容；
+- cache dtype / model config 一致；
+- block metadata 对齐；
+- 传输完成通知；
+- 远端请求生命周期；
+- 失败重试与资源释放。
+
+### 10.2 KV Connector 与 RDMA
+
+KV Connector 是 vLLM 侧的连接与调度接口，具体传输 backend 可以实现不同的数据路径。
+
+在 RDMA 研究中值得追踪：
+
+- KV tensor 所在 GPU memory；
+- registration / memory region 生命周期；
+- NIC 访问权限；
+- send / receive 或 one-sided operation；
+- transfer completion；
+- block ownership；
+- GPU stream / event 同步；
+- 请求取消或抢占时的资源回收。
+
+---
+
+## 11. Distributed 初始化与运行时主链
+
+EngineCore 初始化阶段会创建 Executor，并通过 Executor 初始化 Worker。随后进行 KV cache 配置、模型 warmup 和 Scheduler 初始化。
+
+运行阶段：
+
+```text
+EngineCore (DP rank)
+      │
+      ▼
+Scheduler.schedule()
+      │
+      ▼
+Executor.execute_model()
+      │
+      ▼
+Worker ranks
+      │
+      ├─ TP collectives
+      ├─ PP activation transfer
+      ├─ EP dispatch / combine
+      └─ DP synchronization
+      │
+      ▼
+ModelRunnerOutput / IntermediateTensors
+      │
+      ▼
+Executor result aggregation
+      │
+      ▼
+EngineCore / Scheduler update
+```
+
+### 11.1 EngineCore 中可确认的分布式相关行为
+
+固定分支 `core.py` 中可以看到：
+
+- EngineCore 接收 `executor_class` 并创建 `model_executor`；
+- Executor 初始化失败时会调用 `shutdown()`；
+- EngineCore 通过 `collective_rpc` 与 Worker 交互；
+- PP 配置与 `max_concurrent_batches` 决定 batch queue / PP admission 行为；
+- KV cache 初始化阶段通过 Executor 收集各 Worker 的 KV layer configs 和可用显存；
+- KV cache config 会同步到 Worker；
+- DP / PP 的执行节奏会影响 step / batch queue 路径。
+
+---
+
+## 12. 网络工程师视角：分布式推理性能排查
+
+| 现象 | 可能原因 | 网络 / 系统排查方向 |
+|---|---|---|
+| TP 扩展后吞吐不升反降 | collective latency / bandwidth 成为瓶颈 | NCCL trace、NIC / NVLink 拓扑 |
+| 跨节点 PP 延迟高 | stage activation 传输慢 | NIC 带宽、RDMA RTT、NUMA |
+| MoE All-to-All 抖动 | expert token 分布不均或拥塞 | All-to-All 时间线、ECN / PFC |
+| DP rank 负载不均 | 请求路由策略或请求长度分布 | per-rank queue / token workload |
+| GPU utilization 低 | 通信等待或 pipeline bubble | Nsight Systems、NCCL traces |
+| KV transfer 慢 | 远端 KV 数据量大、传输路径低效 | GPU Direct RDMA、NIC 带宽、copy path |
+| Worker hang | collective 某 rank 未参与或设备错误 | rank logs、watchdog、通信超时 |
+| 只在多节点复现 | 拓扑 / 网络 / 环境变量差异 | IB / RoCE 配置、驱动、固件 |
+
+---
+
+## 13. 源码阅读路线
+
+固定分支建议按以下顺序：
+
+1. [`vllm/config/parallel.py`](https://github.com/hanhui790127/vllm-v0.35.0-study/tree/v0.35.0-study/vllm/config)：理解 TP / PP / DP 配置字段。
+2. [`vllm/distributed/parallel_state.py`](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/distributed/parallel_state.py)：理解 process group、rank 和 world size。
+3. [`vllm/distributed/`](https://github.com/hanhui790127/vllm-v0.35.0-study/tree/v0.35.0-study/vllm/distributed)：理解 collective / device communicator / distributed environment。
+4. [`vllm/v1/executor/multiproc_executor.py`](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/executor/multiproc_executor.py)：理解 Worker process、rank mapping、message queue 与 RPC。
+5. [`vllm/v1/engine/core.py`](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py)：理解 EngineCore 的 Executor 创建、KV cache 初始化和 PP batch queue。
+6. [`vllm/v1/worker/gpu/pp_utils.py`](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/pp_utils.py)：理解 PP 中间 Tensor 传输。
+7. [`vllm/distributed/kv_transfer/`](https://github.com/hanhui790127/vllm-v0.35.0-study/tree/v0.35.0-study/vllm/distributed/kv_transfer)：理解 KV Connector / KV transfer。
+8. [`vllm/distributed/device_communicators/`](https://github.com/hanhui790127/vllm-v0.35.0-study/tree/v0.35.0-study/vllm/distributed/device_communicators)：理解底层通信封装。
+
+### 13.1 关键入口索引
+
+| 入口 / 类型 | 阅读目标 | 源码 |
+|---|---|---|
+| `ParallelConfig` | TP / PP / DP 等配置 | [config/](https://github.com/hanhui790127/vllm-v0.35.0-study/tree/v0.35.0-study/vllm/config) |
+| `parallel_state` | process groups / rank access | [parallel_state.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/distributed/parallel_state.py) |
+| `Executor` | Worker 编排与 collective RPC 抽象 | [executor/](https://github.com/hanhui790127/vllm-v0.35.0-study/tree/v0.35.0-study/vllm/v1/executor) |
+| `MultiprocExecutor` | 多进程 Worker 生命周期 | [multiproc_executor.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/executor/multiproc_executor.py) |
+| `EngineCore.__init__` | 创建 Executor、建立 EngineCore | [core.py#L128](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L128) |
+| `EngineCore._initialize_kv_caches` | 跨 Worker KV cache 规划与初始化 | [core.py#L277](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/engine/core.py#L277) |
+| `GPUModelRunner` PP path | 中间 Tensor / PP stage | [model_runner.py](https://github.com/hanhui790127/vllm-v0.35.0-study/blob/v0.35.0-study/vllm/v1/worker/gpu/model_runner.py) |
+| `KVConnector` | KV transfer 连接与生命周期 | [kv_transfer/](https://github.com/hanhui790127/vllm-v0.35.0-study/tree/v0.35.0-study/vllm/distributed/kv_transfer) |
+| Device Communicators | NCCL / device communication 封装 | [device_communicators/](https://github.com/hanhui790127/vllm-v0.35.0-study/tree/v0.35.0-study/vllm/distributed/device_communicators) |
+
+> 行号策略：本篇只标注固定分支 `core.py` 中已核对的 EngineCore 与 KV cache 初始化入口。Parallel State 和 Executor 的 Blob 页面本轮未能稳定读取，因此保留固定分支文件链接，不借用其他分支的行号。
+
+---
+
+## 14. 本篇总结
+
+vLLM Distributed 的整体主链：
+
+```text
+Frontend / API
+      │
+      ▼
+EngineCore per DP rank
+      │
+      ▼
+Scheduler
+      │
+      ▼
+Executor
+      │
+      ▼
+Worker ranks
+      │
+      ├─ TP: layer tensor shards + collective
+      ├─ PP: stage-to-stage intermediate tensors
+      ├─ EP: expert dispatch / combine
+      ├─ DCP / PCP: context partition communication
+      └─ DP: independent replicas + request routing / sync
+      │
+      ▼
+GPU Model Runner / Attention / Kernels
+      │
+      ▼
+Result aggregation → EngineCore → Frontend
+```
+
+请记住：
+
+1. TP 是层内张量切分；PP 是层间流水线切分；DP 是多个模型副本分担请求。
+2. Rank 必须结合所属 process group 理解，global rank 不等于每个 group 内的 rank。
+3. Executor 负责 Worker 组织与调用；Parallel State 提供分布式 group / rank 上下文。
+4. TP 对 collective latency / bandwidth 敏感；PP 对 stage 传输与 pipeline bubble 敏感；DP 对请求路由和负载均衡敏感。
+5. KV Transfer 是另一条重要数据路径，与模型并行 collective 不完全相同。
+6. RDMA / RoCE 的性能需要从 vLLM 调用、NCCL、NIC 拓扑、驱动和网络配置多层分析。
+
+---
+
+## 15. 系列文档完成后的整体阅读主线
+
+本系列 12 篇已经形成从请求到 GPU 计算再到分布式执行的主线：
+
+```text
+01 Entrypoints
+      ↓
+02 Input Processing
+      ↓
+03 Engine Core
+      ↓
+04 Scheduler
+      ↓
+05 KV Cache Manager
+      ↓
+06 Executor
+      ↓
+07 GPU Worker
+      ↓
+08 Model Runner
+      ↓
+09 ModelState / Models
+      ↓
+10 Attention Backend
+      ↓
+11 CUDA / C++ Kernel
+      ↓
+12 Distributed
+```
+
+这条主线对应三个视角：
+
+- **控制流：** 请求如何进入、调度、执行和完成；
+- **数据流：** token、RequestState、KV blocks、Tensor、logits 和输出如何传递；
+- **执行流：** EngineCore、Executor、Worker、Model Runner、Attention backend、Kernel 和 Distributed ranks 如何协作。
+
+**建议下一步：** 将这 12 篇整理到你的 `self-learning-vllm` MkDocs 目录中，统一首页导航和 SVG 资源路径；随后以一个真实请求为主线，把 12 篇中的函数入口串成完整调用图。
