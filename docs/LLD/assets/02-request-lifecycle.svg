@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="760" viewBox="0 0 1500 760" role="img" aria-labelledby="title desc">
+<title id="title">vLLM V1 请求端到端生命周期</title><desc id="desc">客户端请求经 API、Serving、Renderer、AsyncLLM、EngineCore、Scheduler、Executor、Worker 和 Model Runner 执行，再经输出处理返回客户端。</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3z" fill="#50677d"/></marker><style>.bg{fill:#f8fafc}.b{fill:#fff;stroke:#71869b;stroke-width:2;rx:12}.t{font: bold 17px sans-serif;fill:#17324d}.s{font:14px sans-serif;fill:#40566c}.a{stroke:#50677d;stroke-width:2.3;fill:none;marker-end:url(#a)}.r{stroke:#a65d2a;stroke-width:2.3;stroke-dasharray:8 6;fill:none;marker-end:url(#a)}.lane{stroke:#d1dbe5;stroke-width:1.5;stroke-dasharray:5 6}</style></defs>
+<rect class="bg" width="1500" height="760"/><text x="750" y="42" text-anchor="middle" style="font:700 28px sans-serif;fill:#17324d">一次请求的端到端生命周期</text>
+<text x="40" y="115" class="t">接入/输入</text><line x1="150" y1="95" x2="1450" y2="95" class="lane"/><text x="40" y="300" class="t">Engine 控制</text><line x1="150" y1="280" x2="1450" y2="280" class="lane"/><text x="40" y="505" class="t">执行/设备</text><line x1="150" y1="485" x2="1450" y2="485" class="lane"/>
+<rect x="175" y="125" width="160" height="72" class="b"/><text x="255" y="155" text-anchor="middle" class="t">Client</text><text x="255" y="178" text-anchor="middle" class="s">HTTP / JSON</text>
+<rect x="390" y="125" width="190" height="72" class="b"/><text x="485" y="155" text-anchor="middle" class="t">API Router</text><text x="485" y="178" text-anchor="middle" class="s">路由 / 协议</text>
+<rect x="635" y="125" width="190" height="72" class="b"/><text x="730" y="155" text-anchor="middle" class="t">Serving</text><text x="730" y="178" text-anchor="middle" class="s">校验 / 参数组织</text>
+<rect x="880" y="125" width="210" height="72" class="b"/><text x="985" y="155" text-anchor="middle" class="t">Renderer / Processor</text><text x="985" y="178" text-anchor="middle" class="s">输入语义转换</text>
+<path d="M335 161 H390 M580 161 H635 M825 161 H880" class="a"/>
+<rect x="880" y="310" width="210" height="78" class="b"/><text x="985" y="341" text-anchor="middle" class="t">AsyncLLM</text><text x="985" y="365" text-anchor="middle" class="s">请求登记 / 输出流</text>
+<rect x="610" y="310" width="210" height="78" class="b"/><text x="715" y="341" text-anchor="middle" class="t">EngineCore</text><text x="715" y="365" text-anchor="middle" class="s">请求状态 / Engine Step</text>
+<rect x="340" y="310" width="210" height="78" class="b"/><text x="445" y="341" text-anchor="middle" class="t">Scheduler</text><text x="445" y="365" text-anchor="middle" class="s">本轮工作集</text>
+<rect x="340" y="520" width="210" height="78" class="b"/><text x="445" y="551" text-anchor="middle" class="t">KVCacheManager</text><text x="445" y="575" text-anchor="middle" class="s">Block 资源协作</text>
+<rect x="610" y="520" width="210" height="78" class="b"/><text x="715" y="551" text-anchor="middle" class="t">Executor</text><text x="715" y="575" text-anchor="middle" class="s">任务派发</text>
+<rect x="880" y="520" width="210" height="78" class="b"/><text x="985" y="551" text-anchor="middle" class="t">Worker</text><text x="985" y="575" text-anchor="middle" class="s">设备执行环境</text>
+<rect x="1150" y="520" width="210" height="78" class="b"/><text x="1255" y="551" text-anchor="middle" class="t">Model Runner</text><text x="1255" y="575" text-anchor="middle" class="s">Forward / Attention</text>
+<path d="M985 197 V310 M880 349 H820 M610 349 H550 M445 388 V520 M550 559 H610 M820 559 H880 M1090 559 H1150" class="a"/>
+<path d="M445 310 V255 H445 V197" class="r"/><text x="455" y="245" class="s">SchedulerOutput</text>
+<path d="M1255 520 V450 H715 V388" class="r"/><text x="1010" y="440" class="s">ModelRunnerOutput / Future</text>
+<rect x="1130" y="310" width="250" height="78" class="b"/><text x="1255" y="341" text-anchor="middle" class="t">Output Processor</text><text x="1255" y="365" text-anchor="middle" class="s">Detokenize / 聚合 / 分发</text>
+<path d="M715 310 V270 H1255 V310" class="r"/><path d="M1255 388 V420 H985 V197" class="r"/><text x="1120" y="410" class="s">增量结果回到请求输出流</text>
+<path d="M1255 310 V235 H730 V197" class="r"/><path d="M635 161 H255 V125" class="r"/><text x="425" y="225" class="s">HTTP Response / SSE</text>
+<text x="175" y="680" class="s">实线：主要请求推进 / 执行依赖　　虚线：结果或调度数据回传。异步流、IPC、Future 和设备执行不应被误读为同一同步调用栈。</text>
+</svg>
