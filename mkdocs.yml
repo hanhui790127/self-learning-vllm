@@ -97,17 +97,17 @@ nav:
   - LLD:
       - 1. vLLM 整体架构: LLD/00-vllm-overall-system-architecture-lld.md
       - 2. entrypoints: LLD/01-vllm-entrypoints-lld.md
-      - 3. input-processing: LLD/02-vllm-input-processing.md
-      - 4. engine-core: LLD/03-vllm-engine-core.md
-      - 5. scheduler: LLD/04-vllm-scheduler.md
-      - 6. kv-cache-manager: LLD/05-vllm-kv-cache-manager.md
-      - 7. executor: LLD/06-vllm-executor.md
-      - 8. gpu-worker: LLD/07-vllm-gpu-worker.md
-      - 9. model-runner: LLD/08-vllm-model-runner.md
-      - 10. model-state-models: LLD/09-vllm-model-state-models.md
-      - 11. attention-backendr: LLD/10-vllm-attention-backend.md
-      - 12. cuda-kernels: LLD/11-vllm-cuda-kernels.md
-      - 13. distributed: LLD/12-vllm-distributed.md
+      - 3. input-processing: LLD/02-vllm-input-processing-lld.md
+      - 4. engine-core: LLD/03-vllm-engine-core-lld.md
+      - 5. scheduler: LLD/04-vllm-scheduler-lld.md
+      - 6. kv-cache-manager: LLD/05-vllm-kv-cache-manager-lld.md
+      - 7. executor: LLD/06-vllm-executor-lld.md
+      - 8. gpu-worker: LLD/07-vllm-gpu-worker-lld.md
+      - 9. model-runner: LLD/08-vllm-model-runner-lld.md
+      - 10. model-state-models: LLD/09-vllm-model-state-models-lld.md
+      - 11. attention-backendr: LLD/10-vllm-attention-backend-lld.md
+      - 12. cuda-kernels: LLD/11-vllm-cuda-kernels-lld.md
+      - 13. distributed: LLD/12-vllm-distributed-lld.md
 
 
 
