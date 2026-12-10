@@ -94,6 +94,8 @@ nav:
       - 11. attention-backendr: HLD/10-attention-backend.md
       - 12. cuda-kernels: HLD/11-cuda-kernels.md
       - 13. distributed: HLD/12-distributed.md
+  - LLD:
+      - 1. vLLM 整体架构: LLD/00-vllm-overall-system-architecture-lld.md
 
 
 
